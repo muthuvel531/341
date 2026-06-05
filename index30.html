@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Archive | SXCTN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.3);
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border-light: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-image: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.08) 0, transparent 40%);
+        }
+
+        
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        header {
+            margin-bottom: 40px;
+            text-align: left;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 35px;
+            border-radius: var(--radius-xl);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            transition: transform 0.3s ease;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-left: 4px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #fff;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Filter Pills */
+        .filter-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            padding-bottom: 5px;
+        }
+
+        .btn-filter {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 8px 18px;
+            border-radius: 100px;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-filter:hover {
+            border-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .btn-filter.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Table Styling */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-muted);
+            text-align: left;
+            padding: 16px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 18px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.95rem;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        
+
+        .status-pill {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .pill-paid {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .pill-unpaid {
+            background: #fff1f2;
+            color: var(--danger);
+        }
+
+        .delete-btn {
+            height: 35px;
+            width: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--danger);
+            background: #fff1f2;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+</style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h2>📂 Academic Archive</h2>
+
+        <div class="filter-container">
+            <button class="btn-filter active" onclick="filterClass('all', this)">All Students</button>
+            <script>
+                ['6th', '7th', '8th', '9th', '10th', '11th', '12th'].forEach(s => {
+                    document.write(`<button class="btn-filter" onclick="filterClass('${s}', this)">${s}</button>`);
+                });
+            </script>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Identity</th>
+                        <th>Class</th>
+                        <th>Attendance</th>
+                        <th>Fees</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTable"></tbody>
+            </table>
+        </div>
+    </div>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCe1M54WqCI622ol-4tnZ_RnvZs2I1O0Fk",
+        authDomain: "data-b4764.firebaseapp.com",
+        databaseURL: "https://data-b4764-default-rtdb.firebaseio.com",
+        projectId: "data-b4764",
+        storageBucket: "data-b4764.firebasestorage.app",
+        messagingSenderId: "168891754419",
+        appId: "1:168891754419:web:433f0e3eedb50f1ba7cdc6"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const studentsRef = db.ref("students");
+
+    // Add Student
+    function addStudent() {
+        const name = document.getElementById("name").value.trim();
+        const std = document.getElementById("standard").value;
+        const att = document.getElementById("attendance").value || 0;
+        const fee = document.getElementById("fees").value || 0;
+        const status = document.getElementById("feeStatus").value;
+
+        if (!name || !std) {
+            alert("Please enter student name and class.");
+            return;
+        }
+
+        studentsRef.push({
+            name: name,
+            standard: std,
+            attendance: Number(att),
+            fees: Number(fee),
+            feeStatus: status,
+            createdAt: Date.now()
+        })
+            .then(() => {
+                document.getElementById("name").value = "";
+                document.getElementById("attendance").value = "";
+                document.getElementById("fees").value = "";
+                document.getElementById("standard").selectedIndex = 0;
+
+                alert("Student added successfully!");
+            })
+            .catch(error => {
+                console.error(error);
+                alert("Error adding student.");
+            });
+    }
+
+    // Load Students
+    function renderStudents(filter = "all") {
+
+        studentsRef.off();
+
+        studentsRef.on("value", (snapshot) => {
+
+            const table = document.getElementById("studentTable");
+            table.innerHTML = "";
+
+            if (!snapshot.exists()) {
+                table.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align:center;padding:30px;">
+                        No student records found.
+                    </td>
+                </tr>
+            `;
+                return;
+            }
+
+            snapshot.forEach((child) => {
+
+                const student = child.val();
+                const key = child.key;
+
+                if (filter !== "all" && student.standard !== filter) {
+                    return;
+                }
+
+                table.innerHTML += `
+                <tr>
+                    <td>
+                        <strong>${student.name}</strong>
+                    </td>
+
+                    <td>
+                        ${student.standard}
+                    </td>
+
+                    <td>
+                        <span style="
+                            font-weight:700;
+                            color:${student.attendance < 75 ? '#f43f5e' : '#0f172a'};
+                        ">
+                            ${student.attendance}%
+                        </span>
+                    </td>
+
+                    <td>
+                        ₹${Number(student.fees).toLocaleString()}
+                    </td>
+
+                    <td>
+                        <span class="status-pill ${student.feeStatus === "Paid"
+                        ? "pill-paid"
+                        : "pill-unpaid"
+                    }">
+                            ${student.feeStatus}
+                        </span>
+                    </td>
+
+                    <td>
+                        <button
+                            class="delete-btn"
+                            onclick="deleteStudent('${key}')">
+                            🗑
+                        </button>
+                    </td>
+                </tr>
+            `;
+            });
+        });
+    }
+
+    // Filter Students
+    function filterClass(cls, btn) {
+
+        document
+            .querySelectorAll(".btn-filter")
+            .forEach(b => b.classList.remove("active"));
+
+        btn.classList.add("active");
+
+        renderStudents(cls);
+    }
+
+    // Delete Student
+    function deleteStudent(key) {
+
+        if (!confirm("Delete this student record?")) {
+            return;
+        }
+
+        studentsRef.child(key)
+            .remove()
+            .then(() => {
+                alert("Student deleted successfully!");
+            })
+            .catch(error => {
+                console.error(error);
+                alert("Delete failed.");
+            });
+    }
+
+    // Initial Load
+    renderStudents();
+    </script>
+</body>
+
+</html>

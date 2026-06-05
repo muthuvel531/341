@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TUSION Management | BCA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r155/three.min.js"></script>
+    <style>
+        :root {
+            --sx-blue: #004b87;
+            --sx-orange: #f26522;
+            --sx-text: #e2e8f0;
+            --sx-surface: rgba(15, 23, 42, 0.85);
+            --sx-border: rgba(255, 255, 255, 0.08);
+            --sx-glow: rgba(125, 211, 252, 0.18);
+            --sx-shadow: 0 24px 90px rgba(15, 23, 42, 0.22);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            color: var(--sx-text);
+            background: radial-gradient(circle at top, #0f172a 0%, #020617 45%, #020617 100%);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button,
+        .menu-btn,
+        .hero-ux a {
+            cursor: pointer;
+        }
+
+        header {
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.24);
+        }
+
+        nav a {
+            position: relative;
+            transition: color 0.25s ease, transform 0.2s ease;
+            color: inherit;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: 0.6rem;
+            width: 0;
+            height: 2px;
+            background: rgba(248, 113, 113, 0.95);
+            transition: width 0.25s ease, left 0.25s ease;
+            border-radius: 999px;
+        }
+
+        nav a:hover {
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+            left: 0;
+        }
+
+        .menu-btn {
+            letter-spacing: 0.12em;
+        }
+
+        .menu-btn:hover {
+            color: #f87171;
+        }
+
+        .hero-ux {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(30, 58, 138, 0.92) 40%, rgba(15, 23, 42, 0.92));
+            background-size: 400% 400%;
+            animation: gradientBG 16s ease infinite;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero-ux::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top right, rgba(96, 165, 250, 0.16), transparent 28%),
+                radial-gradient(circle at bottom left, rgba(248, 113, 113, 0.14), transparent 28%);
+            pointer-events: none;
+        }
+
+        .hero-ux::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 60%);
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+
+        .glass-card,
+        .hero-card,
+        .scrim-overlay,
+        .ui-panel {
+            background: rgba(15, 23, 42, 0.70);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .glass-card {
+            box-shadow: var(--sx-shadow);
+        }
+
+        .glass-card:hover,
+        .hero-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(248, 113, 113, 0.22);
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating:hover {
+            transform: translateY(-4px) scale(1.01);
+        }
+
+        .scrim-overlay {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.35));
+            backdrop-filter: blur(16px);
+            color: #f8fafc;
+        }
+
+        .university-banner {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(30, 58, 138, 0.82) 28%, rgba(15, 23, 42, 0.96)),
+                url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&q=80&w=1920');
+            background-size: cover;
+            background-position: center 35%;
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 80% 96%, 50% 91%, 20% 96%, 0 90%);
+        }
+
+        .angled-edge {
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 80% 96%, 50% 91%, 20% 96%, 0 90%);
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #canvas-container canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #canvas-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.12), transparent 24%),
+                radial-gradient(circle at 80% 10%, rgba(248, 113, 113, 0.12), transparent 16%),
+                linear-gradient(180deg, rgba(15, 23, 42, 0.22), rgba(15, 23, 42, 0.72));
+            pointer-events: none;
+        }
+
+        .ui-overlay {
+            position: relative;
+            z-index: 10;
+            pointer-events: none;
+            min-height: 100vh;
+        }
+
+        .ui-overlay * {
+            pointer-events: auto;
+        }
+
+        section {
+            position: relative;
+        }
+
+        section h2,
+        section h3,
+        section h4 {
+            letter-spacing: 0.02em;
+        }
+
+        footer {
+            color: #cbd5e1;
+        }
+
+        footer h2,
+        footer h3 {
+            color: #f8fafc;
+        }
+
+        footer a {
+            color: #cbd5e1;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: #ffffff;
+        }
+
+        .border-orange-accent {
+            border-bottom: 3px solid var(--sx-orange);
+            width: 70px;
+        }
+
+        .testimonial-dot-bar {
+            background-image: linear-gradient(to right, var(--sx-orange) 70%, transparent 30%);
+            background-size: 15px 10px;
+            height: 10px;
+        }
+
+        ::selection {
+            background: rgba(248, 113, 113, 0.24);
+            color: #fff;
+        }
+
+        @keyframes gradientBG {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-18px);
+            }
+        }
+         :root {
+            --bg: #060b17;
+            --surface: rgba(12, 18, 40, 0.88);
+            --surface-strong: rgba(10, 15, 33, 0.96);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #e9eff7;
+            --muted: #9fb5d3;
+            --primary: #5c7cfa;
+            --accent: #ff6b6b;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --shadow: 0 28px 80px rgba(0, 0, 0, 0.24);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text);
+            background: radial-gradient(circle at top left, rgba(92, 124, 250, 0.18), transparent 26%),
+                radial-gradient(circle at bottom right, rgba(255, 107, 107, 0.14), transparent 22%),
+                linear-gradient(180deg, #05090f 0%, #060b17 100%);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url('https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.08;
+            pointer-events: none;
+            filter: blur(6px);
+        }
+
+        .page-shell {
+            position: relative;
+            min-height: 100vh;
+            padding: 2rem 1rem 3rem;
+            z-index: 1;
+        }
+
+        .mobile-nav-btn {
+            position: fixed;
+            top: 1.2rem;
+            left: 1.2rem;
+            z-index: 40;
+            width: 3.2rem;
+            height: 3.2rem;
+            border: none;
+            border-radius: 1rem;
+            background: rgba(10, 17, 38, 0.95);
+            color: var(--text);
+            font-size: 1.3rem;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+            transition: transform 0.25s ease, background 0.25s ease;
+        }
+
+        .mobile-nav-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(92, 124, 250, 0.92);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 18rem;
+            height: 100vh;
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background: linear-gradient(180deg, var(--surface-strong) 0%, var(--surface) 100%);
+            border-right: 1px solid var(--border);
+            box-shadow: 16px 0 60px rgba(0, 0, 0, 0.25);
+            transform: translateX(0);
+            transition: transform 0.32s ease;
+            z-index: 30;
+        }
+
+        .sidebar.active {
+            transform: translateX(-100%);
+        }
+
+        .sidebar h2 {
+            margin: 0;
+            color: var(--text);
+            font-size: 1.35rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .nav-item {
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+            padding: 0.95rem 1rem;
+            border-radius: 1rem;
+            color: var(--muted);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--text);
+            background: rgba(92, 124, 250, 0.16);
+            transform: translateX(2px);
+        }
+
+        .main-content {
+            margin-left: 20rem;
+            padding: 0 2rem;
+        }
+
+        .hero-panel {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 2rem;
+            align-items: center;
+            padding: 2.5rem;
+            border-radius: 2.5rem;
+            background: rgba(8, 13, 28, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 40px 120px rgba(0, 0, 0, 0.32);
+            overflow: hidden;
+            position: relative;
+            transform-style: preserve-3d;
+            perspective: 1400px;
+        }
+
+        .hero-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(92, 124, 250, 0.2), transparent 22%),
+                radial-gradient(circle at bottom right, rgba(255, 107, 107, 0.16), transparent 18%);
+            pointer-events: none;
+        }
+
+        .hero-copy {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-copy .hero-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.8rem 1rem;
+            border-radius: 999px;
+            background: rgba(92, 124, 250, 0.12);
+            border: 1px solid rgba(92, 124, 250, 0.18);
+            color: var(--text);
+            font-size: 0.85rem;
+            letter-spacing: 0.12em;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-copy h1 {
+            margin: 0;
+            font-size: clamp(2.6rem, 4vw, 4.4rem);
+            line-height: 1.02;
+        }
+
+        .hero-copy p {
+            margin: 1.25rem 0 0;
+            max-width: 42rem;
+            color: var(--muted);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .hero-card-wrapper {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1300px;
+        }
+
+        .hero-card {
+            position: relative;
+            width: 100%;
+            background: linear-gradient(135deg, rgba(14, 20, 38, 0.99), rgba(23, 33, 56, 0.98));
+            border-radius: 2rem;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.28);
+            transform: rotateY(-10deg) rotateX(3deg) translateZ(0);
+            transform-style: preserve-3d;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+            overflow: hidden;
+        }
+
+        .hero-card:hover {
+            transform: rotateY(0deg) rotateX(0deg) translateY(-6px);
+            box-shadow: 0 48px 120px rgba(0, 0, 0, 0.35);
+        }
+
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top right, rgba(92, 124, 250, 0.28), transparent 32%);
+            pointer-events: none;
+            opacity: 0.65;
+            mix-blend-mode: screen;
+        }
+
+        .hero-card h3 {
+            margin: 0 0 1rem;
+            color: var(--text);
+            font-size: 1.5rem;
+        }
+
+        .hero-card p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+            margin-top: 1.75rem;
+        }
+
+        .hero-metric {
+            padding: 1.25rem 1.2rem;
+            border-radius: 1.5rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text);
+        }
+
+        .hero-metric span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 0.65rem;
+        }
+
+        .hero-metric strong {
+            display: block;
+            font-size: 1.8rem;
+            color: var(--text);
+        }
+
+        .stats-grid,
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .stat-card,
+        .panel-card {
+            background: rgba(9, 15, 30, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.8rem;
+            padding: 1.75rem;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(14px);
+            transform-style: preserve-3d;
+            transition: transform 0.35s ease, border-color 0.25s ease;
+        }
+
+        .stat-card:hover,
+        .panel-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(92, 124, 250, 0.24);
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .stat-card p {
+            margin: 1rem 0 0;
+            font-size: clamp(2rem, 3vw, 2.8rem);
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .panel-title {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-title h2 {
+            margin: 0;
+            font-size: 1.65rem;
+            color: var(--text);
+        }
+
+        .panel-title p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.9;
+        }
+
+        .grid-2 {
+            grid-column: span 2;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            color: var(--muted);
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        input {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 0.95rem 1rem;
+            background: rgba(7, 12, 26, 0.95);
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        input:focus {
+            border-color: rgba(92, 124, 250, 0.55);
+            background: rgba(10, 18, 38, 0.99);
+        }
+
+        .submit-button {
+            grid-column: span 2;
+            border: none;
+            border-radius: 1rem;
+            padding: 1rem 1.25rem;
+            font-size: 1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), rgba(92, 124, 250, 0.78));
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 24px 60px rgba(92, 124, 250, 0.22);
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        .table-panel {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .table-panel::before {
+            content: '';
+            position: absolute;
+            top: -1.5rem;
+            right: -4rem;
+            width: 12rem;
+            height: 12rem;
+            background: rgba(92, 124, 250, 0.08);
+            border-radius: 50%;
+            filter: blur(12px);
+            pointer-events: none;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        th,
+        td {
+            padding: 1rem 0.85rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 0.8rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        td {
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        tbody tr:hover {
+            background: rgba(92, 124, 250, 0.08);
+        }
+
+        .badge {
+            display: inline-flex;
+            padding: 0.45rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .delete-btn {
+            border: none;
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--danger);
+            padding: 0.65rem 0.85rem;
+            border-radius: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .delete-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+
+        @media (max-width: 1100px) {
+            .main-content {
+                margin-left: 0;
+                padding-top: 5rem;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .hero-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 860px) {
+
+            .stats-grid,
+            .dashboard-grid,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-2 {
+                grid-column: span 1;
+            }
+
+            header {
+                flex-direction: column;
+            }
+
+            .mobile-nav-btn {
+                left: 1rem;
+                top: 1rem;
+            }
+
+            .student-form {
+                grid-template-columns: 1fr;
+            }
+
+            .table-wrap {
+                min-width: 0;
+            }
+        }
+    </style>
+    <style>
+        /* 3D canvas + overlay */
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+    
+        #three-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    
+        .ui-overlay {
+            position: relative;
+            z-index: 2;
+        }
+    
+        /* Responsive tweaks */
+        @media (max-width: 900px) {
+            #canvas-container {
+                opacity: 0.9;
+            }
+    
+            .hero-panel {
+                padding: 1.25rem;
+                border-radius: 1.25rem;
+            }
+    
+            .hero-copy h1 {
+                font-size: 1.8rem;
+            }
+    
+            .hero-card {
+                padding: 1.25rem;
+                border-radius: 1.25rem;
+            }
+    
+            .page-shell {
+                padding: 1.25rem;
+            }
+    
+            .mobile-nav-btn {
+                display: block;
+            }
+    
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    
+        @media (max-width: 600px) {
+            .hero-panel {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+    
+            .hero-copy .hero-label {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.7rem;
+            }
+    
+            .hero-copy p {
+                font-size: 0.95rem;
+            }
+    
+            .hero-card h3 {
+                font-size: 1.15rem;
+            }
+    
+            .hero-metric strong {
+                font-size: 1.3rem;
+            }
+    
+            #three-canvas {
+                transform: scale(1.05);
+            }
+        }
+    
+        /* very small screens - reduce visual noise */
+        @media (max-width: 420px) {
+            body::before {
+                opacity: 0.05;
+            }
+    
+            #canvas-container {
+                opacity: 0.7;
+            }
+    
+            .hero-copy h1 {
+                font-size: 1.4rem;
+            }
+    
+            .submit-button {
+                padding: 0.85rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-950 text-slate-200 antialiased scroll-smooth">
+    <div id="canvas-container"></div>
+    <div class="ui-overlay">
+
+        <!-- NAVIGATION -->
+        <header
+            class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-6 py-4 transition-all">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <a href="#" class="text-xl font-extrabold tracking-wider text-white">
+                    <span class="text-rose-500">TUITION</span> CENTER
+                </a>
+
+                <div class="menu-btn text-white text-2xl cursor-pointer md:hidden" onclick="toggleMenu()">☰</div>
+
+                <nav id="navMenu"
+                    class="hidden absolute top-[68px] left-0 w-full bg-slate-900 border-b border-slate-800 p-6 flex flex-col gap-4 md:static md:flex md:flex-row md:items-center md:w-auto md:bg-transparent md:border-none md:p-0 md:gap-1">
+                    <a href="#home"
+                        class="text-sm font-semibold text-slate-300 hover:text-rose-400 px-4 py-2 rounded-lg transition-all uppercase tracking-wider">Home</a>
+                    <a href="#staff"
+                        class="text-sm font-semibold text-slate-300 hover:text-rose-400 px-4 py-2 rounded-lg transition-all uppercase tracking-wider">Staff</a>
+                    <a href="#results"
+                        class="text-sm font-semibold text-slate-300 hover:text-rose-400 px-4 py-2 rounded-lg transition-all uppercase tracking-wider">Results</a>
+                    <a href="#courses"
+                        class="text-sm font-semibold text-slate-300 hover:text-rose-400 px-4 py-2 rounded-lg transition-all uppercase tracking-wider">Courses</a>
+                    <a href="#achievements"
+                        class="text-sm font-semibold text-slate-300 hover:text-rose-400 px-4 py-2 rounded-lg transition-all uppercase tracking-wider">Achievements</a>
+                    <button
+                        class="md:ml-4 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition-all shadow-lg shadow-rose-600/20 active:scale-95"
+                        onclick="document.location='tytytjyrjyr.html'">
+                        Log in
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- HERO SECTION -->
+       
+    <section class="ui-overlay" id="STAFF MANAGE">
+        <div class="page-shell">
+            <div class="hero-panel">
+                <div class="hero-copy">
+                    <div class="hero-label">Admissions Open 2026-27</div>
+                    <h1>APJ  <span style="color: #ff6b6b">TUITION CENTER</span></h1>
+                    <!-- <h3>St. Xavier's College (Autonomous)</h3> -->
+                    <p>A centralized platform for Computer Application students to manage academic tasks and
+                        organize goals efficiently.</p>
+                </div>
+    
+                <div class="hero-card-wrapper">
+                    <div class="hero-card">
+                        <div
+                            style="width:64px;height:64px;border-radius:16px;background:rgba(255,107,107,0.08);display:flex;align-items:center;justify-content:center;margin-bottom:18px;font-size:28px">
+                            📚</div>
+                        <h3>Student Task</h3>
+                        <p>Management System</p>
+                        <div class="hero-metrics">
+                            <div class="hero-metric"><span>Total Students</span><strong id="studentCount">0</strong>
+                            </div>
+                            <div class="hero-metric"><span>Active Courses</span><strong>12</strong></div>
+                        </div>
+                        <div style="margin-top:18px">
+                            <button class="submit-button" onclick="alert('Launching Task Manager app...')">Get
+                                Started</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+        <!-- NEIGHBORHOOD DEVELOPMENT STAFF SECTION -->
+        <section class="max-w-7xl mx-auto py-24 px-6" id="staff">
+            <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+                <p class="text-xs font-black tracking-widest text-rose-500 uppercase">STAND Program Focus</p>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Neighborhood Development
+                    Team
+                </h2>
+                <div class="h-1 w-16 bg-rose-500 mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <article
+                    class="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl group">
+                    <div
+                        class="bg-amber-400 text-slate-950 font-extrabold text-xs tracking-wider uppercase py-2.5 text-center">
+                        Asst. Director (Shift I)</div>
+                    <div class="p-8 text-center">
+                        <img src="https://i.pravatar.cc/150?img=47" alt="Staff"
+                            class="w-28 h-28 rounded-full object-cover mx-auto mb-6 border-4 border-amber-400 shadow-md">
+                        <h3 class="text-xl font-bold text-slate-900 mb-1">Dr. A. Jeyaseeli</h3>
+                        <p class="text-sm font-semibold text-rose-500 mb-1">Assistant Professor</p>
+                        <p class="text-xs font-medium text-slate-400 mb-6">Dept of Zoology</p>
+                        <button
+                            class="w-full py-3 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm group-hover:shadow-md"
+                            onclick="openModal('jeyaseeli')">View Profile</button>
+                    </div>
+                </article>
+
+                <!-- Card 2 -->
+                <article
+                    class="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl group">
+                    <div
+                        class="bg-amber-400 text-slate-950 font-extrabold text-xs tracking-wider uppercase py-2.5 text-center">
+                        Asst. Director (Shift II)</div>
+                    <div class="p-8 text-center">
+                        <img src="https://i.pravatar.cc/150?img=68" alt="Staff"
+                            class="w-28 h-28 rounded-full object-cover mx-auto mb-6 border-4 border-amber-400 shadow-md">
+                        <h3 class="text-xl font-bold text-slate-900 mb-1">Dr. S. Tamiliniyan</h3>
+                        <p class="text-sm font-semibold text-rose-500 mb-1">Assistant Professor</p>
+                        <p class="text-xs font-medium text-slate-400 mb-6">Dept of Tamil</p>
+                        <button
+                            class="w-full py-3 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm group-hover:shadow-md"
+                            onclick="openModal('tamiliniyan')">View Profile</button>
+                    </div>
+                </article>
+
+                <!-- Card 3 -->
+                <article
+                    class="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl group">
+                    <div
+                        class="bg-amber-400 text-slate-950 font-extrabold text-xs tracking-wider uppercase py-2.5 text-center">
+                        Asst. Director (Shift II)</div>
+                    <div class="p-8 text-center">
+                        <img src="https://i.pravatar.cc/150?img=12" alt="Staff"
+                            class="w-28 h-28 rounded-full object-cover mx-auto mb-6 border-4 border-amber-400 shadow-md">
+                        <h3 class="text-xl font-bold text-slate-900 mb-1">Dr. A. Jerold Antony</h3>
+                        <p class="text-sm font-semibold text-rose-500 mb-1">Assistant Professor</p>
+                        <p class="text-xs font-medium text-slate-400 mb-6">Dept of Chemistry</p>
+                        <button
+                            class="w-full py-3 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm group-hover:shadow-md"
+                            onclick="openModal('jerold')">View Profile</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- STAFF MODAL -->
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden justify-center items-center z-50 p-4 transition-all duration-300"
+            id="profileModal" onclick="closeModal()">
+            <div class="bg-white rounded-3xl p-8 max-w-md w-full relative text-center shadow-2xl border border-slate-100 scale-95 opacity-0 transition-all duration-300 transform"
+                id="modalContainer" onclick="event.stopPropagation()">
+                <span
+                    class="absolute top-4 right-5 text-3xl font-light text-slate-400 hover:text-rose-500 cursor-pointer transition-colors"
+                    onclick="closeModal()">&times;</span>
+                <img id="modalImg" src=""
+                    class="w-28 h-28 rounded-full mx-auto mb-4 border-4 border-amber-400 shadow-md object-cover">
+                <h3 id="modalName" class="text-2xl font-extrabold text-slate-900 mb-1"></h3>
+                <p id="modalDept" class="text-sm font-bold text-rose-500 uppercase tracking-wide mb-4"></p>
+                <p id="modalBio"
+                    class="text-sm text-slate-500 font-medium leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-100 text-left">
+                </p>
+            </div>
+        </div>
+
+        <!-- MAIN ACADEMY RESULTS PORTAL -->
+        <section id="results" class="border-t border-slate-200">
+            <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100 px-6 py-4">
+                <div class="max-w-7xl mx-auto flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <div
+                            class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-md shadow-blue-600/20">
+                            M</div>
+                        <h1 class="text-base font-extrabold text-slate-800 uppercase tracking-tight">Matrix Academy</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="hidden md:block text-xs font-bold text-slate-500">Admissions Open 2026-27</span>
+                        <span
+                            class="bg-rose-600 text-white px-3 py-1 rounded-full text-[10px] font-black tracking-widest animate-pulse">2026
+                            RESULTS LIVE</span>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Interactive Form Section -->
+            <section class="hero-ux pt-16 pb-24 px-6 relative">
+                <div class="max-w-3xl mx-auto text-center">
+                    <h2 class="text-white text-3xl md:text-5xl font-black tracking-tight mb-3">Excellence Defined.</h2>
+                    <p class="text-blue-200 mb-10 text-sm md:text-base font-medium">Access your Entrance & Board Exam
+                        Scorecards below</p>
+
+                    <div class="glass-card rounded-[2rem] p-6 md:p-8 text-left border border-white/10 shadow-2xl">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label
+                                    class="text-xs font-bold text-slate-300 uppercase tracking-wider">Examination</label>
+                                <select id="examType"
+                                    class="w-full p-4 bg-slate-900/60 border border-slate-700 rounded-xl font-bold text-white outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none cursor-pointer">
+                                    <option value="jee" class="bg-slate-900 text-white">JEE Advanced 2026</option>
+                                    <option value="cuet" class="bg-slate-900 text-white">CUET (UG) 2026</option>
+                                    <option value="rbse" class="bg-slate-900 text-white">RBSE Class 12th</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-slate-300 uppercase tracking-wider">Roll
+                                    Number</label>
+                                <input type="text" id="rollNo" placeholder="Try 2026001, 2026002, 2026003"
+                                    class="w-full p-4 bg-slate-900/60 border border-slate-700 rounded-xl font-bold text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                            </div>
+                        </div>
+                        <button onclick="fetchResult()"
+                            class="w-full mt-8 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-4 rounded-xl transition-all shadow-xl shadow-amber-500/10 uppercase tracking-widest active:scale-[0.99] text-sm">
+                            View My Scorecard
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Scorecard Modal Dashboard View -->
+            <main id="resultModal" class="max-w-4xl mx-auto -mt-12 px-6 mb-20 hidden relative z-20">
+                <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
+                    <div id="resultHeader" class="bg-emerald-600 p-8 flex flex-col sm:flex-row items-center gap-6">
+                        <div id="studentPhotoArea"></div>
+                        <div class="text-center sm:text-left">
+                            <h3 id="resName" class="text-white text-2xl font-black uppercase tracking-tight"></h3>
+                            <p class="text-emerald-100 text-sm font-semibold mt-1">Registration ID: <span id="resRoll"
+                                    class="font-mono"></span></p>
+                        </div>
+                    </div>
+                    <div id="resultData" class="p-6 md:p-8"></div>
+                </div>
+            </main>
+
+            <!-- Marketing Features Grid -->
+            <section class="max-w-7xl mx-auto py-24 px-6">
+                <div class="text-center mb-16 space-y-2">
+                    <h3 class="text-3xl font-extrabold text-slate-900 tracking-tight">The Matrix Advantage</h3>
+                    <p class="text-slate-500 max-w-xl mx-auto text-sm font-medium">More than just a tuition center—we
+                        are an
+                        ecosystem designed for high-performance learning.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Advantage 1 -->
+                    <div
+                        class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 transition-all duration-300 hover:shadow-xl group">
+                        <div class="overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=800"
+                                class="w-full h-52 object-cover transition-transform duration-500 group-hover:scale-105"
+                                alt="Modern Classrooms">
+                        </div>
+                        <div class="p-6">
+                            <h4 class="text-lg font-bold text-slate-900 mb-2">Smart Infrastructure</h4>
+                            <p class="text-slate-500 text-sm leading-relaxed font-medium">Tech-enabled classrooms with
+                                digital archives of every lecture, allowing students to revisit concepts anytime.</p>
+                        </div>
+                    </div>
+                    <!-- Advantage 2 -->
+                    <div
+                        class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 transition-all duration-300 hover:shadow-xl group">
+                        <div class="overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=800"
+                                class="w-full h-52 object-cover transition-transform duration-500 group-hover:scale-105"
+                                alt="Expert Faculty">
+                        </div>
+                        <div class="p-6">
+                            <h4 class="text-lg font-bold text-slate-900 mb-2">IITian Mentorship</h4>
+                            <p class="text-slate-500 text-sm leading-relaxed font-medium">Learn from the best. Our
+                                faculty
+                                includes top-ranking engineers and subject experts with 15+ years experience.</p>
+                        </div>
+                    </div>
+                    <!-- Advantage 3 -->
+                    <div
+                        class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 transition-all duration-300 hover:shadow-xl group">
+                        <div class="overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&q=80&w=800"
+                                class="w-full h-52 object-cover transition-transform duration-500 group-hover:scale-105"
+                                alt="Success Testing">
+                        </div>
+                        <div class="p-6">
+                            <h4 class="text-lg font-bold text-slate-900 mb-2">Adaptive Testing</h4>
+                            <p class="text-slate-500 text-sm leading-relaxed font-medium">Our AI-driven mock tests
+                                simulate
+                                the real JEE environment to identify and fix your weak areas instantly.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- JEE Toppers Hall of Fame Grid -->
+            <section class="bg-slate-950 py-24 px-6 relative">
+                <div
+                    class="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(59,130,246,0.05),transparent_40%)]">
+                </div>
+                <div class="max-w-7xl mx-auto relative z-10">
+                    <h3 class="text-center text-2xl md:text-3xl font-black text-white mb-16 tracking-wider uppercase">
+                        JEE ADVANCED TOPPERS 2026
+                        <span class="block h-1 w-20 bg-blue-500 mx-auto mt-4 rounded-full"></span>
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Topper 1 -->
+                        <div
+                            class="bg-slate-900/60 p-6 rounded-2xl border border-slate-800 text-center transition-all duration-300 hover:bg-slate-850 hover:border-blue-500/40 group">
+                            <div
+                                class="relative w-28 h-28 mx-auto mb-4 overflow-hidden rounded-full border-4 border-blue-500/80 shadow-lg shadow-blue-500/10">
+                                <img src="https://i.pravatar.cc/150?u=2026001"
+                                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                    alt="Student">
+                            </div>
+                            <h4 class="font-bold text-white text-base">Aryan Singh</h4>
+                            <p class="text-[11px] font-bold text-blue-400 uppercase tracking-widest mt-1 mb-4">AIR - 12
+                                (General)</p>
+                            <div
+                                class="bg-blue-950/40 text-blue-300 border border-blue-900/40 font-extrabold px-4 py-2 rounded-xl text-xs inline-block">
+                                Score: 342/360</div>
+                        </div>
+                        <!-- Topper 2 -->
+                        <div
+                            class="bg-slate-900/60 p-6 rounded-2xl border border-slate-800 text-center transition-all duration-300 hover:bg-slate-850 hover:border-amber-500/40 group">
+                            <div
+                                class="relative w-28 h-28 mx-auto mb-4 overflow-hidden rounded-full border-4 border-amber-500/80 shadow-lg shadow-amber-500/10">
+                                <img src="https://i.pravatar.cc/150?u=2026002"
+                                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                    alt="Student">
+                            </div>
+                            <h4 class="font-bold text-white text-base">Sneha Patel</h4>
+                            <p class="text-[11px] font-bold text-amber-400 uppercase tracking-widest mt-1 mb-4">AIR - 45
+                                (Female)</p>
+                            <div
+                                class="bg-amber-950/40 text-amber-300 border border-amber-900/40 font-extrabold px-4 py-2 rounded-xl text-xs inline-block">
+                                Score: 310/360</div>
+                        </div>
+                        <!-- Topper 3 -->
+                        <div
+                            class="bg-slate-900/60 p-6 rounded-2xl border border-slate-800 text-center transition-all duration-300 hover:bg-slate-850 hover:border-emerald-500/40 group">
+                            <div
+                                class="relative w-28 h-28 mx-auto mb-4 overflow-hidden rounded-full border-4 border-emerald-500/80 shadow-lg shadow-emerald-500/10">
+                                <img src="https://i.pravatar.cc/150?u=2026003"
+                                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                    alt="Student">
+                            </div>
+                            <h4 class="font-bold text-white text-base">Rohan Mehra</h4>
+                            <p class="text-[11px] font-bold text-emerald-400 uppercase tracking-widest mt-1 mb-4">AIR -
+                                89
+                                (General)</p>
+                            <div
+                                class="bg-emerald-950/40 text-emerald-300 border border-emerald-900/40 font-extrabold px-4 py-2 rounded-xl text-xs inline-block">
+                                Score: 298/360</div>
+                        </div>
+                        <!-- Topper 4 -->
+                        <div
+                            class="bg-slate-900/60 p-6 rounded-2xl border border-slate-800 text-center transition-all duration-300 hover:bg-slate-850 hover:border-purple-500/40 group">
+                            <div
+                                class="relative w-28 h-28 mx-auto mb-4 overflow-hidden rounded-full border-4 border-purple-500/80 shadow-lg shadow-purple-500/10">
+                                <img src="https://i.pravatar.cc/150?u=2026004"
+                                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                    alt="Student">
+                            </div>
+                            <h4 class="font-bold text-white text-base">Divya Sharma</h4>
+                            <p class="text-[11px] font-bold text-purple-400 uppercase tracking-widest mt-1 mb-4">AIR -
+                                104
+                                (Female)</p>
+                            <div
+                                class="bg-purple-950/40 text-purple-300 border border-purple-900/40 font-extrabold px-4 py-2 rounded-xl text-xs inline-block">
+                                Score: 290/360</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+
+
+
+        <section class="university-banner angled-edge pt-32 pb-44 px-6 text-center relative" id="courses">
+            <div class="max-w-4xl mx-auto space-y-6">
+                <div
+                    class="inline-flex items-center gap-3 bg-slate-950/60 backdrop-blur-md border border-white/10 px-8 py-3 rounded-full shadow-2xl">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <h1 class="text-xs font-black tracking-[0.3em] text-amber-400 uppercase">
+                        Academic Portfolio
+                    </h1>
+                </div>
+
+                <h2 class="text-4xl md:text-6xl font-black text-white tracking-tight uppercase leading-none">
+                    University <span
+                        class="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-500 bg-clip-text text-transparent">Departments</span>
+                </h2>
+
+                <div
+                    class="flex items-center justify-center space-x-2 text-xs font-semibold text-slate-400 tracking-widest uppercase pt-2">
+                    <a href="#" class="hover:text-white transition-colors">Home</a>
+                    <span class="text-slate-600">/</span>
+                    <span class="text-white">Departments</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-6 pb-28 -mt-20 relative z-20" id="departments">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                <div
+                    class="group relative h-72 rounded-2xl overflow-hidden shadow-2xl border border-slate-800/80 bg-slate-950 transition-all duration-500 hover:-translate-y-2 hover:border-slate-700/80">
+                    <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=600"
+                        class="w-full h-full object-cover opacity-60 transition-all duration-700 group-hover:scale-105 group-hover:opacity-80"
+                        alt="Artificial Intelligence">
+                    <div class="scrim-overlay absolute inset-0 flex flex-col justify-end p-6 text-center">
+                        <span
+                            class="text-[10px] font-bold text-amber-400 tracking-widest uppercase mb-1 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-2 group-hover:translate-y-0">Explore
+                            Dept</span>
+                        <h3
+                            class="text-base font-extrabold text-white leading-snug tracking-wide group-hover:text-amber-300 transition-colors">
+                            Artificial Intelligence<br>& Data Science
+                        </h3>
+                    </div>
+                </div>
+
+                <div
+                    class="group relative h-72 rounded-2xl overflow-hidden shadow-2xl border border-slate-800/80 bg-slate-950 transition-all duration-500 hover:-translate-y-2 hover:border-slate-700/80">
+                    <img src="https://images.unsplash.com/photo-1581094288338-2314dddb7ece?auto=format&fit=crop&q=80&w=600"
+                        class="w-full h-full object-cover opacity-60 transition-all duration-700 group-hover:scale-105 group-hover:opacity-80"
+                        alt="Civil Engineering">
+                    <div class="scrim-overlay absolute inset-0 flex flex-col justify-end p-6 text-center">
+                        <span
+                            class="text-[10px] font-bold text-amber-400 tracking-widest uppercase mb-1 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-2 group-hover:translate-y-0">Explore
+                            Dept</span>
+                        <h3
+                            class="text-base font-extrabold text-white leading-snug tracking-wide group-hover:text-amber-300 transition-colors">
+                            Civil<br>Engineering
+                        </h3>
+                    </div>
+                </div>
+
+                <div
+                    class="group relative h-72 rounded-2xl overflow-hidden shadow-2xl border border-slate-800/80 bg-slate-950 transition-all duration-500 hover:-translate-y-2 hover:border-slate-700/80">
+                    <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=600"
+                        class="w-full h-full object-cover opacity-60 transition-all duration-700 group-hover:scale-105 group-hover:opacity-80"
+                        alt="Business Systems">
+                    <div class="scrim-overlay absolute inset-0 flex flex-col justify-end p-6 text-center">
+                        <span
+                            class="text-[10px] font-bold text-amber-400 tracking-widest uppercase mb-1 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-2 group-hover:translate-y-0">Explore
+                            Dept</span>
+                        <h3
+                            class="text-base font-extrabold text-white leading-snug tracking-wide group-hover:text-amber-300 transition-colors">
+                            Computer Science<br>& Business Systems
+                        </h3>
+                    </div>
+                </div>
+
+                <div
+                    class="group relative h-72 rounded-2xl overflow-hidden shadow-2xl border border-slate-800/80 bg-slate-950 transition-all duration-500 hover:-translate-y-2 hover:border-slate-700/80">
+                    <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&q=80&w=600"
+                        class="w-full h-full object-cover opacity-60 transition-all duration-700 group-hover:scale-105 group-hover:opacity-80"
+                        alt="CSE">
+                    <div class="scrim-overlay absolute inset-0 flex flex-col justify-end p-6 text-center">
+                        <span
+                            class="text-[10px] font-bold text-amber-400 tracking-widest uppercase mb-1 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-2 group-hover:translate-y-0">Explore
+                            Dept</span>
+                        <h3
+                            class="text-base font-extrabold text-white leading-snug tracking-wide group-hover:text-amber-300 transition-colors">
+                            Computer Science<br>and Engineering
+                        </h3>
+                    </div>
+                </div>
+
+                <div
+                    class="group relative h-72 rounded-2xl overflow-hidden shadow-2xl border border-slate-800/80 bg-slate-950 transition-all duration-500 hover:-translate-y-2 hover:border-slate-700/80">
+                    <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&q=80&w=600"
+                        class="w-full h-full object-cover opacity-60 transition-all duration-700 group-hover:scale-105 group-hover:opacity-80"
+                        alt="AI & ML">
+                    <div class="scrim-overlay absolute inset-0 flex flex-col justify-end p-6 text-center">
+                        <span
+                            class="text-[10px] font-bold text-amber-400 tracking-widest uppercase mb-1 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-2 group-hover:translate-y-0">Explore
+                            Dept</span>
+                        <h3
+                            class="text-base font-extrabold text-white leading-snug tracking-wide group-hover:text-amber-300 transition-colors">
+                            Computer Science<br>and Engineering (AI&ML)
+                        </h3>
+                    </div>
+                </div>
+
+                <div
+                    class="group relative h-72 rounded-2xl overflow-hidden shadow-2xl border border-slate-800/80 bg-slate-950 transition-all duration-500 hover:-translate-y-2 hover:border-slate-700/80">
+                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=600"
+                        class="w-full h-full object-cover opacity-60 transition-all duration-700 group-hover:scale-105 group-hover:opacity-80"
+                        alt="ECE">
+                    <div class="scrim-overlay absolute inset-0 flex flex-col justify-end p-6 text-center">
+                        <span
+                            class="text-[10px] font-bold text-amber-400 tracking-widest uppercase mb-1 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-2 group-hover:translate-y-0">Explore
+                            Dept</span>
+                        <h3
+                            class="text-base font-extrabold text-white leading-snug tracking-wide group-hover:text-amber-300 transition-colors">
+                            Electronics and<br>Communication Eng.
+                        </h3>
+                    </div>
+                </div>
+
+                <div
+                    class="group relative h-72 rounded-2xl overflow-hidden shadow-2xl border border-slate-800/80 bg-slate-950 transition-all duration-500 hover:-translate-y-2 hover:border-slate-700/80">
+                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=600"
+                        class="w-full h-full object-cover opacity-60 transition-all duration-700 group-hover:scale-105 group-hover:opacity-80"
+                        alt="EEE">
+                    <div class="scrim-overlay absolute inset-0 flex flex-col justify-end p-6 text-center">
+                        <span
+                            class="text-[10px] font-bold text-amber-400 tracking-widest uppercase mb-1 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-2 group-hover:translate-y-0">Explore
+                            Dept</span>
+                        <h3
+                            class="text-base font-extrabold text-white leading-snug tracking-wide group-hover:text-amber-300 transition-colors">
+                            Electrical and<br>Electronics Engineering
+                        </h3>
+                    </div>
+                </div>
+
+                <div
+                    class="group relative h-72 rounded-2xl overflow-hidden shadow-2xl border border-slate-800/80 bg-slate-950 transition-all duration-500 hover:-translate-y-2 hover:border-slate-700/80">
+                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=600"
+                        class="w-full h-full object-cover opacity-60 transition-all duration-700 group-hover:scale-105 group-hover:opacity-80"
+                        alt="IT">
+                    <div class="scrim-overlay absolute inset-0 flex flex-col justify-end p-6 text-center">
+                        <span
+                            class="text-[10px] font-bold text-amber-400 tracking-widest uppercase mb-1 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-2 group-hover:translate-y-0">Explore
+                            Dept</span>
+                        <h3
+                            class="text-base font-extrabold text-white leading-snug tracking-wide group-hover:text-amber-300 transition-colors">
+                            Information<br>Technology
+                        </h3>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <section class="university-banner angled-edge pt-32 pb-44 px-6 text-center relative" id="achievements">
+            <div
+                class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(248,113,113,0.18),transparent_28%)]">
+            </div>
+            <div class="relative z-10 max-w-4xl mx-auto space-y-6">
+                <span
+                    class="inline-flex items-center gap-2 bg-rose-500/10 border border-rose-500/20 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-[0.35em] text-rose-200">
+                    Achievement Spotlight
+                </span>
+                <h2 class="text-4xl md:text-5xl font-black text-white tracking-tight">Student Achievements</h2>
+                <p class="text-slate-200 max-w-2xl mx-auto text-sm md:text-base">Celebrating recent victories, awards,
+                    and milestone achievements from our students across academics, sports, and innovation.</p>
+            </div>
+            <div class="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 mt-16">
+
+                <!-- LEFT & CENTER COLUMN: STUDENT ACHIEVEMENTS -->
+                <div class="lg:col-span-2 bg-white rounded-sm shadow-sm border border-slate-200">
+
+                    <!-- Section Header (Matches image_5dc806.png Header) -->
+                    <div class="bg-neutral-100 px-6 py-4 flex justify-between items-center border-b border-slate-200">
+                        <h2 class="text-xl font-bold text-slate-800 tracking-tight">Achievement Highlights</h2>
+                        <button id="toggleAchievementsBtn"
+                            class="flex items-center gap-2 text-sm font-semibold text-slate-900 hover:text-slate-700 transition-colors">
+                            <span id="toggleText">Read less</span>
+                            <i id="toggleIcon" class="fa-solid fa-circle-minus text-base"></i>
+                        </button>
+                    </div>
+
+                    <!-- Dynamic Accordion Content Area -->
+                    <div id="achievementsContainer"
+                        class="accordion-content p-6 space-y-8 divide-y divide-dashed divide-slate-300">
+
+                        <!-- Achievement Item 1 (Matches image_5dc806.png Layout) -->
+                        <div class="flex flex-col sm:flex-row gap-6 pt-2">
+                            <div class="w-full sm:w-1/3 flex-shrink-0">
+                                <!-- Image Reference Placeholder inside visual block -->
+                                <div class="bg-amber-50 p-2 border border-amber-200/60 rounded shadow-sm">
+                                    <div
+                                        class="bg-slate-200 h-32 flex items-center justify-center text-xs text-slate-500 relative font-mono text-center">
+                                        [Refer to image_5dc806.png for Team Photo]
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm text-slate-900 leading-relaxed text-justify">
+                                    The Women's Basketball Team of St. Xavier's University, Kolkata (SXUK), emerged
+                                    victorious
+                                    in the Basketball Tournament organized by the Indian Maritime University, Kolkata on
+                                    March
+                                    1, 2024. Special recognition goes to Preeta Saumya Kujur and Komal Goyal of MBA
+                                    Semester 2
+                                    (2023-25 Batch) for their outstanding performance. Preeta's exemplary skills on the
+                                    court
+                                    have rightfully earned her the title of 'Player of the Tournament'. Congratulations
+                                    to the
+                                    entire team.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Achievement Item 2 (Matches image_5dc864.png Upper Layout) -->
+                        <div class="flex flex-col sm:flex-row gap-6 pt-6">
+                            <div class="w-full sm:w-1/3 flex-shrink-0">
+                                <div class="bg-amber-50 p-2 border border-amber-200/60 rounded shadow-sm">
+                                    <div
+                                        class="bg-slate-200 h-32 flex items-center justify-center text-xs text-slate-500 relative font-mono text-center">
+                                        [Refer to image_5dc864.png for Certificate Photo]
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm text-slate-900 leading-relaxed text-justify">
+                                    Sagnik Das and Udita Roy, both from the MBA 1st Year (2023-25 Batch), secured the
+                                    2nd
+                                    position in 'Drishya' (Short Film Making Competition) at Advaiit, organized by the
+                                    Indian
+                                    Institute of Foreign Trade (IIFT), Kolkata on March 03, 2024. Congratulations to
+                                    both of
+                                    them.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Achievement Item 3 (Matches image_5dc864.png Lower Layout) -->
+                        <div class="flex flex-col sm:flex-row gap-6 pt-6">
+                            <div class="flex-1 order-2 sm:order-1">
+                                <p class="text-sm text-slate-900 leading-relaxed text-justify">
+                                    Congratulations to Ronit Pramanick, Darius Cyrus Modi, Vivek Anand Gupta, and
+                                    Soumyaadeep
+                                    Mukherjee from MBA Semester 2 (2023-25 Batch) for emerging as the winners of the
+                                    'Guardians
+                                    of Lucifer' at the Global Entrepreneurship Summit, held by Heritage Business
+                                    School's
+                                    Institution Innovation Council (IIC). Heartfelt congratulations to them.
+                                </p>
+                            </div>
+                            <div class="w-full sm:w-1/3 flex-shrink-0 order-1 sm:order-2">
+                                <div class="bg-amber-50 p-2 border border-amber-200/60 rounded shadow-sm">
+                                    <div
+                                        class="bg-slate-200 h-32 flex items-center justify-center text-xs text-slate-500 relative font-mono text-center">
+                                        [Refer to image_5dc864.png for Award Photo]
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Achievement Item 4 (Matches image_5dc8bb.png Lower Layout) -->
+                        <div class="flex flex-col sm:flex-row gap-6 pt-6">
+                            <div class="w-full sm:w-1/3 flex-shrink-0">
+                                <div class="bg-amber-50 p-2 border border-amber-200/60 rounded shadow-sm">
+                                    <div
+                                        class="bg-slate-200 h-32 flex items-center justify-center text-xs text-slate-500 relative font-mono text-center">
+                                        [Refer to image_5dc8bb.png for Certificate Ceremony]
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm text-slate-900 leading-relaxed text-justify">
+                                    St. Xavier's University, Kolkata congratulates <strong
+                                        class="text-slate-950 font-bold">Naman
+                                        Chandak</strong> (Student of B.M.S. Hons., Roll
+                                    No- 0147, Semester- III) for his achievement. <br><br>
+                                    <span class="text-xs italic text-slate-500">Report published in The Telegraph on
+                                        August 27,
+                                        2023</span>
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: SIDEBAR (SCHOLARSHIPS & TESTIMONIALS) -->
+                <div class="space-y-8">
+
+                    <!-- SPORTS SCHOLARSHIPS SECTION (Matches image_5dc806.png Right Sidebar) -->
+                    <div class="bg-white p-6 rounded-sm shadow-sm border border-slate-200">
+                        <h3 class="text-xl font-bold text-slate-950 tracking-tight">Sports Scholarships</h3>
+                        <div class="border-orange-accent mt-2 mb-6"></div>
+
+                        <div class="border border-slate-200 p-3 rounded bg-white">
+                            <div class="text-center mb-2">
+                                <span
+                                    class="font-serif font-bold tracking-tight text-xs block text-slate-900">millenniumpost</span>
+                                <span class="text-[9px] text-slate-500 uppercase font-semibold tracking-wider">Thursday,
+                                    8
+                                    February, 2024 | Kolkata</span>
+                            </div>
+
+                            <div
+                                class="bg-slate-100 p-2 flex flex-col items-center justify-center min-h-[140px] text-center border border-dashed border-slate-300">
+                                <span class="text-xs font-mono text-slate-500 p-2">[Refer to image_5dc806.png for
+                                    Newspaper
+                                    Article Clipping]</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STUDENT'S TESTIMONIALS SECTION (Matches image_5dc806.png / image_5dc864.png Sidebar) -->
+                    <div
+                        class="bg-white p-6 rounded-sm shadow-sm border-t-4 border-t-blue-800 border border-slate-200 relative">
+                        <h3 class="text-xl font-bold text-slate-950 tracking-tight">Student's Testimonials</h3>
+                        <div class="border-orange-accent mt-2 mb-6"></div>
+
+                        <!-- Testimonial Content Wrapper -->
+                        <div class="text-sm text-slate-700 leading-relaxed relative">
+                            <p class="italic text-justify">
+                                "...went extra miles for us, and I believe that I will carry their lessons till the
+                                end."
+                                <span class="text-blue-600 font-bold text-lg inline-block ml-1">❞</span>
+                            </p>
+
+                            <div class="mt-4">
+                                <h4 class="text-orange-600 font-bold text-base">Shaunak Lakhotia</h4>
+                                <p class="text-slate-900 font-medium text-xs">BMS Finance (2019-2022)</p>
+                            </div>
+                        </div>
+
+                        <!-- Orange Dotted Divider Graphic Indicator (Matches image_5dc864.png Slider Graphic) -->
+                        <div class="mt-6 flex gap-1">
+                            <div
+                                class="w-full bg-orange-500 h-4 rounded-sm flex items-center justify-around px-2 text-[6px] text-white overflow-hidden tracking-widest">
+                                ••••••••••••••••••••••••••••••••
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CALENDAR DOWNLOAD ACTION WIDGET (Matches image_5dc864.png Bottom Right Widget) -->
+                    <div
+                        class="bg-[#fbf0d9] border border-amber-200 p-4 rounded-sm flex items-center justify-between shadow-sm relative group cursor-pointer hover:bg-[#f5e6c4] transition-colors">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center text-white text-lg">
+                                <i class="fa-solid fa-calendar-days"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900 leading-tight">SXUK Prospectus & Calendar
+                                </h4>
+                                <p class="text-xs text-slate-600 font-medium mt-0.5">2023 - 2024</p>
+                            </div>
+                        </div>
+                        <!-- Float Back-to-Top Button Mimic matching image_5dc864.png placement icon layout -->
+                        <div
+                            class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center shadow hover:bg-blue-600 transition-colors">
+                            <i class="fa-solid fa-chevron-up"></i>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <footer class="border-t border-slate-800 bg-slate-950/95 py-10 px-6">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-8 text-slate-300">
+                <div class="max-w-xl">
+                    <h2 class="text-2xl font-extrabold text-white mb-3">TUSION Management</h2>
+                    <p class="text-sm text-slate-400 leading-relaxed">A modern academic platform built for student
+                        planners, coaching centers and campus engagement. We combine polished UI, data-driven insights
+                        and an elevated brand experience.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full md:w-auto">
+                    <div>
+                        <h3 class="text-sm font-bold uppercase tracking-[0.2em] text-slate-400 mb-3">Quick Links</h3>
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li><a href="#home" class="hover:text-white">Home</a></li>
+                            <li><a href="#staff" class="hover:text-white">Staff</a></li>
+                            <li><a href="#results" class="hover:text-white">Scores</a></li>
+                            <li><a href="#departments" class="hover:text-white">Departments</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold uppercase tracking-[0.2em] text-slate-400 mb-3">Contact</h3>
+                        <p class="text-sm text-slate-300">support@tusionmanager.com</p>
+                        <p class="text-sm text-slate-300 mt-2">+91 98765 43210</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- GLOBAL FRONTEND SCRIPT ENGINE -->
+        <script>
+            // Toggle Responsive Navbar Navigation Menu
+            function toggleMenu() {
+                const menu = document.getElementById('navMenu');
+                menu.classList.toggle('hidden');
+            }
+
+            // Configuration Dataset Profiles for Staff Modal Management
+            const staffData = {
+                jeyaseeli: {
+                    name: "Dr. A. Jeyaseeli",
+                    dept: "Dept of Zoology | Assistant Professor",
+                    img: "https://i.pravatar.cc/150?img=47",
+                    bio: "Dr. Jeyaseeli serves as Assistant Director for Shift I within the STAND neighborhood development setup. Dedicated to ecological study tracks, community expansion strategies, and bridging academic science assets with regional suburban development programs."
+                },
+                tamiliniyan: {
+                    name: "Dr. S. Tamiliniyan",
+                    dept: "Dept of Tamil | Assistant Professor",
+                    img: "https://i.pravatar.cc/150?img=68",
+                    bio: "Dr. Tamiliniyan orchestrates Shift II local neighborhood development initiatives. Specializing in cultural synthesis projects, literature studies, and structuring collaborative cross-regional youth operations aimed at systemic socioeconomic upliftment."
+                },
+                jerold: {
+                    name: "Dr. A. Jerold Antony",
+                    dept: "Dept of Chemistry | Assistant Professor",
+                    img: "https://i.pravatar.cc/150?img=12",
+                    bio: "Dr. Jerold Antony is an Assistant Professor of Chemistry overseeing Shift II developmental activities. Emphasizes clean resource chemistry, environmental awareness operations, and structuring comprehensive laboratory outreach plans for rural districts."
+                }
+            };
+
+            function openModal(key) {
+                const member = staffData[key];
+                if (!member) return;
+
+                document.getElementById('modalName').innerText = member.name;
+                document.getElementById('modalDept').innerText = member.dept;
+                document.getElementById('modalBio').innerText = member.bio;
+                document.getElementById('modalImg').src = member.img;
+
+                const modal = document.getElementById('profileModal');
+                const container = document.getElementById('modalContainer');
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                setTimeout(() => {
+                    container.classList.remove('scale-95', 'opacity-0');
+                    container.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            }
+
+            function closeModal() {
+                const modal = document.getElementById('profileModal');
+                const container = document.getElementById('modalContainer');
+
+                container.classList.remove('scale-100', 'opacity-100');
+                container.classList.add('scale-95', 'opacity-0');
+
+                setTimeout(() => {
+                    modal.classList.remove('flex');
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+
+            // Mock Database for Result Validation Processing
+            const studentDatabase = {
+                "2026001": { name: "Aryan Singh", avatar: "https://i.pravatar.cc/150?u=2026001" },
+                "2026002": { name: "Sneha Patel", avatar: "https://i.pravatar.cc/150?u=2026002" },
+                "2026003": { name: "Rohan Mehra", avatar: "https://i.pravatar.cc/150?u=2026003" },
+                "2026004": { name: "Divya Sharma", avatar: "https://i.pravatar.cc/150?u=2026004" }
+            };
+
+            // Complete scorecards markup generator logic based on the selection context
+            function generateExamMarkup(type, roll) {
+                if (type === "jee") {
+                    return `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-center"><p class="text-xs font-bold text-slate-400 uppercase">Physics</p><p class="text-2xl font-black text-slate-800">116/120</p></div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-center"><p class="text-xs font-bold text-slate-400 uppercase">Chemistry</p><p class="text-2xl font-black text-slate-800">112/120</p></div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-center"><p class="text-xs font-bold text-slate-400 uppercase">Mathematics</p><p class="text-2xl font-black text-slate-800">114/120</p></div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 p-4 rounded-xl flex justify-between items-center">
+                        <div><p class="text-xs font-bold text-blue-600 uppercase tracking-wider">JEE Advanced Cumulative Rank</p><p class="text-sm font-medium text-slate-600">Qualified for IIT Admissions Counseling</p></div>
+                        <div class="text-right"><p class="text-xs font-bold text-slate-400 uppercase">AIR</p><p class="text-2xl font-black text-blue-600">Top 100 Pool</p></div>
+                    </div>`;
+                } else if (type === "cuet") {
+                    return `
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead><tr class="border-b border-slate-200"><th class="pb-3 text-xs font-bold text-slate-400 uppercase">Subject</th><th class="pb-3 text-xs font-bold text-slate-400 uppercase text-right">Percentile Score</th></tr></thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr><td class="py-3.5 font-semibold text-slate-700">English (101)</td><td class="py-3.5 font-bold text-emerald-600 text-right">99.94 Percentile</td></tr>
+                                <tr><td class="py-3.5 font-semibold text-slate-700">Computer Science (308)</td><td class="py-3.5 font-bold text-emerald-600 text-right">100.00 Percentile</td></tr>
+                                <tr><td class="py-3.5 font-semibold text-slate-700">Mathematics (319)</td><td class="py-3.5 font-bold text-emerald-600 text-right">99.81 Percentile</td></tr>
+                                <tr><td class="py-3.5 font-semibold text-slate-700">General Test (501)</td><td class="py-3.5 font-bold text-emerald-600 text-right">99.12 Percentile</td></tr>
+                            </tbody>
+                        </table>
+                    </div>`;
+                } else {
+                    return `
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-left border-collapse">
+                            <thead><tr class="border-b border-slate-200"><th class="pb-3 text-xs font-bold text-slate-400 uppercase">Subject</th><th class="pb-3 text-xs font-bold text-slate-400 uppercase text-center">Theory</th><th class="pb-3 text-xs font-bold text-slate-400 uppercase text-center">Practical</th><th class="pb-3 text-xs font-bold text-slate-400 uppercase text-right">Total</th></tr></thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr><td class="py-3 font-semibold text-slate-700">Comp. Science</td><td class="py-3 text-center font-medium text-slate-600">68/70</td><td class="py-3 text-center font-medium text-slate-600">30/30</td><td class="py-3 text-right font-bold text-slate-800">98/100</td></tr>
+                                <tr><td class="py-3 font-semibold text-slate-700">Mathematics</td><td class="py-3 text-center font-medium text-slate-600">77/80</td><td class="py-3 text-center font-medium text-slate-600">20/20</td><td class="py-3 text-right font-bold text-slate-800">97/100</td></tr>
+                                <tr><td class="py-3 font-semibold text-slate-700">Physics</td><td class="py-3 text-center font-medium text-slate-600">65/70</td><td class="py-3 text-center font-medium text-slate-600">30/30</td><td class="py-3 text-right font-bold text-slate-800">95/100</td></tr>
+                                <tr><td class="py-3 font-semibold text-slate-700">Chemistry</td><td class="py-3 text-center font-medium text-slate-600">66/70</td><td class="py-3 text-center font-medium text-slate-600">30/30</td><td class="py-3 text-right font-bold text-slate-800">96/100</td></tr>
+                                <tr><td class="py-3 font-semibold text-slate-700">English</td><td class="py-3 text-center font-medium text-slate-600">76/80</td><td class="py-3 text-center font-medium text-slate-600">20/20</td><td class="py-3 text-right font-bold text-slate-800">96/100</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl flex justify-between items-center">
+                        <span class="text-xs font-bold text-emerald-700 uppercase tracking-wide">Result Outcome: PASS</span>
+                        <span class="text-sm font-black text-emerald-800">Aggregate Total Percentage: 96.4%</span>
+                    </div>`;
+                }
+            }
+
+            // Fetch and process results queries dynamically
+            function fetchResult() {
+                const rollInput = document.getElementById('rollNo').value.trim();
+                const examSelect = document.getElementById('examType').value;
+                const targetModal = document.getElementById('resultModal');
+
+                if (!rollInput) {
+                    alert('Please supply a roll number to proceed with validation.');
+                    return;
+                }
+
+                const matchedStudent = studentDatabase[rollInput];
+
+                if (!matchedStudent) {
+                    alert('No scorecard matches the provided registration parameters. Try 2026001, 2026002, or 2026003.');
+                    targetModal.classList.add('hidden');
+                    return;
+                }
+
+                // Inject Profile Data
+                document.getElementById('resName').innerText = matchedStudent.name;
+                document.getElementById('resRoll').innerText = rollInput;
+                document.getElementById('studentPhotoArea').innerHTML = `
+                <img src="${matchedStudent.avatar}" class="w-16 h-16 rounded-full border-2 border-white object-cover shadow-sm" alt="Student Profile">
+            `;
+
+                // Process dynamic template blocks
+                const displayContainer = document.getElementById('resultData');
+                displayContainer.innerHTML = generateExamMarkup(examSelect, rollInput);
+
+                // Trigger structural rendering
+                targetModal.classList.remove('hidden');
+                targetModal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        </script>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const toggleBtn = document.getElementById('toggleAchievementsBtn');
+                const container = document.getElementById('achievementsContainer');
+                const toggleText = document.getElementById('toggleText');
+                const toggleIcon = document.getElementById('toggleIcon');
+
+                // Interactive Accordion Controller mechanism
+                toggleBtn.addEventListener('click', () => {
+                    const isCollapsed = container.classList.toggle('collapsed');
+
+                    if (isCollapsed) {
+                        toggleText.textContent = "Read more";
+                        toggleIcon.className = "fa-solid fa-circle-plus text-base";
+                    } else {
+                        toggleText.textContent = "Read less";
+                        toggleIcon.className = "fa-solid fa-circle-minus text-base";
+                    }
+                });
+            });
+        </script>
+
+        <script>
+            const canvasContainer = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2000);
+            camera.position.set(0, 0, 45);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.domElement.style.opacity = '0.88';
+            canvasContainer.appendChild(renderer.domElement);
+
+            const starsMaterial = new THREE.PointsMaterial({
+                color: 0x85b7ff,
+                size: 0.18,
+                transparent: true,
+                opacity: 0.85,
+                depthWrite: false,
+            });
+
+            const starsGeometry = new THREE.BufferGeometry();
+            const starCount = 1800;
+            const positions = new Float32Array(starCount * 3);
+
+            for (let i = 0; i < starCount; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 120;
+                positions[i * 3 + 1] = (Math.random() - 0.5) * 80;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 140;
+            }
+
+            starsGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const starField = new THREE.Points(starsGeometry, starsMaterial);
+            scene.add(starField);
+
+            const knotMaterial = new THREE.MeshPhysicalMaterial({
+                color: 0x7c3aed,
+                emissive: 0x5b21b6,
+                roughness: 0.15,
+                metalness: 0.7,
+                transparent: true,
+                opacity: 0.65,
+                clearcoat: 0.85,
+                clearcoatRoughness: 0.1,
+            });
+            const torusKnot = new THREE.Mesh(new THREE.TorusKnotGeometry(8, 1.6, 180, 32), knotMaterial);
+            torusKnot.position.set(-12, 8, -12);
+            torusKnot.rotation.x = -0.4;
+            scene.add(torusKnot);
+
+            const ringMaterial = new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.22 });
+            const ringGeometry = new THREE.TorusGeometry(13, 0.05, 16, 120);
+            const ringEdges = new THREE.LineLoop(ringGeometry, ringMaterial);
+            ringEdges.rotation.x = Math.PI / 2.2;
+            ringEdges.position.set(-12, 8, -12);
+            scene.add(ringEdges);
+
+            const glow = new THREE.PointLight(0x8b5cf6, 1.1, 120);
+            glow.position.set(0, 0, 40);
+            scene.add(glow);
+
+            const ambientLight = new THREE.AmbientLight(0x5773ff, 0.35);
+            scene.add(ambientLight);
+
+            let mouseX = 0;
+            let mouseY = 0;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            function animateScene() {
+                requestAnimationFrame(animateScene);
+                starField.rotation.x += 0.0007;
+                starField.rotation.y += 0.0012;
+                torusKnot.rotation.x += 0.0022;
+                torusKnot.rotation.y += 0.0031;
+                ringEdges.rotation.z += 0.0015;
+
+                camera.position.x += (mouseX * 6 - camera.position.x) * 0.04;
+                camera.position.y += (mouseY * 4 - camera.position.y) * 0.04;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            }
+
+            function onResize() {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            window.addEventListener('resize', onResize);
+            animateScene();
+        </script>
+    </div>
+</body>
+
+</html>

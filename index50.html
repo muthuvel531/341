@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StaffFlow ERP System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        /* --- MODERN COLOR PALETTE & VARIABLES --- */
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --warning: #f59e0b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        /* --- BASE STYLES --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: 40px;
+        }
+
+        /* --- STICKY NAVIGATION HEADER --- */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nav-switcher {
+            display: flex;
+            background-color: var(--bg-primary);
+            padding: 0.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            padding: 0.5rem 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn.active {
+            background-color: var(--bg-surface);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* --- LAYOUT CONTAINER --- */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.active-panel {
+            display: block;
+        }
+
+        /* --- DASHBOARD CARDS DISPLAY --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background-color: var(--bg-surface);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-info h3 {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-info p {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            background-color: #f0f0ff;
+            padding: 1rem;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- TWO-COLUMN WORKSPACE --- */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- FORMS & SURFACES --- */
+        .surface {
+            background-color: var(--bg-surface);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .surface-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            background-color: var(--bg-surface);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        .btn-secondary {
+            background-color: var(--text-muted);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .actions-row .btn {
+            width: auto;
+        }
+
+        /* --- TABLES & LOGS --- */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.925rem;
+        }
+
+        .custom-table th {
+            background-color: var(--bg-primary);
+            color: var(--text-muted);
+            padding: 1rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .custom-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .custom-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* --- STATUS BADGES --- */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 50px;
+            text-transform: uppercase;
+        }
+
+        .badge-present {
+            background-color: var(--success-light);
+            color: var(--success);
+        }
+
+        .badge-absent {
+            background-color: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .btn-icon-danger {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: var(--transition);
+        }
+
+        .btn-icon-danger:hover {
+            transform: scale(1.15);
+        }
+
+        /* --- REAL-TIME FEED LOGS (USER PANEL) --- */
+        .activity-feed {
+            max-height: 480px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .activity-item {
+            padding: 1rem;
+            border-left: 3px solid var(--primary);
+            background-color: var(--bg-primary);
+            margin-bottom: 1rem;
+            border-radius: 0 8px 8px 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .activity-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .activity-topic {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+            font-style: italic;
+        }
+
+        /* --- UTILITIES --- */
+        .text-center {
+            text-align: center;
+        }
+
+        .empty-state {
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="navbar">
+            <div class="brand">
+                <i class="fa-solid fa-layer-group"></i> StaffFlow <span
+                    style="font-weight: 300; font-size: 1.2rem;">ERP</span>
+            </div>
+            <div class="nav-switcher">
+                <button class="nav-btn active" onclick="switchPanel('user')">
+                    <i class="fa-solid fa-user"></i> User Panel
+                </button>
+                <button class="nav-btn" onclick="switchPanel('admin')">
+                    <i class="fa-solid fa-user-gear"></i> Admin Panel
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <div id="userPanel" class="panel active-panel">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-info">
+                        <h3 id="user-date-label">Today</h3>
+                        <p id="live-clock">--:--:--</p>
+                    </div>
+                    <div class="card-icon"><i class="fa-regular fa-clock"></i></div>
+                </div>
+                <div class="card">
+                    <div class="card-info">
+                        <h3>Registered Staff</h3>
+                        <p id="user-total-staff">0</p>
+                    </div>
+                    <div class="card-icon"><i class="fa-solid fa-users"></i></div>
+                </div>
+                <div class="card">
+                    <div class="card-info">
+                        <h3>Today's Sessions</h3>
+                        <p id="user-today-logs">0</p>
+                    </div>
+                    <div class="card-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+                </div>
+            </div>
+
+            <div class="workspace-grid">
+                <div class="surface">
+                    <div class="surface-title">
+                        <i class="fa-solid fa-pen-to-square"></i> Submit Attendance
+                    </div>
+                    <form id="attendanceForm">
+                        <div class="form-group">
+                            <label for="attendanceStaffSelect">Select Staff Member</label>
+                            <select id="attendanceStaffSelect" class="form-control" required>
+                                <option value="" disabled selected>-- Choose Staff --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="attendanceStatus">Status</label>
+                            <select id="attendanceStatus" class="form-control" required>
+                                <option value="Present">Present</option>
+                                <option value="Absent">Absent</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="attendanceTopic">Topic / Work Completed</label>
+                            <input type="text" id="attendanceTopic" class="form-control"
+                                placeholder="e.g. Completed Module 3 Architecture Review" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-paper-plane"></i> Submit Entry
+                        </button>
+                    </form>
+                </div>
+
+                <div class="surface">
+                    <div class="surface-title">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Recent Activity Logs (Real-time)
+                    </div>
+                    <div id="activityFeed" class="activity-feed">
+                        <div class="empty-state">No attendance activity tracked yet.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="adminPanel" class="panel">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-info">
+                        <h3>Total Staff Base</h3>
+                        <p id="admin-total-staff">0</p>
+                    </div>
+                    <div class="card-icon" style="color: var(--primary); background-color: #f0f0ff;"><i
+                            class="fa-solid fa-id-card"></i></div>
+                </div>
+                <div class="card">
+                    <div class="card-info">
+                        <h3>Total Logs Recorded</h3>
+                        <p id="admin-total-logs">0</p>
+                    </div>
+                    <div class="card-icon" style="color: var(--success); background-color: var(--success-light);"><i
+                            class="fa-solid fa-database"></i></div>
+                </div>
+                <div class="card">
+                    <div class="card-info">
+                        <h3>Calculated Gross Payroll</h3>
+                        <p id="admin-total-payroll">$0.00</p>
+                    </div>
+                    <div class="card-icon" style="color: var(--warning); background-color: #fef3c7;"><i
+                            class="fa-solid fa-wallet"></i></div>
+                </div>
+            </div>
+
+            <div class="workspace-grid">
+                <div class="surface">
+                    <div class="surface-title">
+                        <i class="fa-solid fa-user-plus"></i> Register New Staff
+                    </div>
+                    <form id="staffRegisterForm">
+                        <div class="form-group">
+                            <label for="staffName">Full Name</label>
+                            <input type="text" id="staffName" class="form-control" placeholder="John Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="staffSubject">Department / Subject</label>
+                            <input type="text" id="staffSubject" class="form-control" placeholder="Engineering / Math"
+                                required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-plus"></i> Provision Account
+                        </button>
+                    </form>
+
+                    <div style="margin-top: 2rem;" class="surface-title">
+                        <i class="fa-solid fa-calculator"></i> Payroll Parameters
+                    </div>
+                    <div class="form-group">
+                        <label for="ratePerSession">Rate per Present Session ($)</label>
+                        <input type="number" id="ratePerSession" class="form-control" value="50" min="0">
+                    </div>
+                </div>
+
+                <div class="surface">
+                    <div class="surface-title">
+                        <i class="fa-solid fa-chart-pie"></i> Dynamic Payroll Breakdown
+                    </div>
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Staff Name</th>
+                                    <th>Department/Subject</th>
+                                    <th>Present Days</th>
+                                    <th>Absent Days</th>
+                                    <th>Estimated Earnings</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payrollTableBody">
+                                <tr>
+                                    <td colspan="5" class="empty-state">No staff metadata parsed yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="surface" style="margin-top: 1rem;">
+                <div class="surface-title"
+                    style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <span><i class="fa-solid fa-book"></i> Master Attendance Ledger</span>
+                    <div class="actions-row" style="margin-bottom: 0;">
+                        <button class="btn btn-secondary" onclick="exportLedgerToCSV()">
+                            <i class="fa-solid fa-file-csv"></i> Export to CSV
+                        </button>
+                        <button class="btn btn-danger" onclick="resetSystemDatabase()">
+                            <i class="fa-solid fa-trash-can"></i> Reset Database
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Staff Name</th>
+                                <th>Department/Subject</th>
+                                <th>Status Badge</th>
+                                <th>Work / Topic Tracked</th>
+                                <th style="text-align: center;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="masterLedgerTableBody">
+                            <tr>
+                                <td colspan="6" class="empty-state">No logged interactions discovered.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- FIREBASE CONFIGURATION CONFIG ---
+        // TODO: Update this JSON object block structure with your actual operational configuration parameters.
+        const firebaseConfig = {
+                     apiKey: "AIzaSyCe1M54WqCI622ol-4tnZ_RnvZs2I1O0Fk",
+            authDomain: "data-b4764.firebaseapp.com",
+            databaseURL: "https://data-b4764-default-rtdb.firebaseio.com",
+            projectId: "data-b4764",
+            storageBucket: "data-b4764.firebasestorage.app",
+            messagingSenderId: "168891754419",
+            appId: "1:168891754419:web:433f0e3eedb50f1ba7cdc6"
+        };
+
+        // Initialize App Instance
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        /* --- APP STATE VARIABLES --- */
+        let globalStaffCache = {};
+        let globalLogsCache = {};
+        let defaultSessionRate = 50;
+
+        /* --- TIME ARCHITECTURE UTIL --- */
+        function initRealtimeClock() {
+            const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+            document.getElementById('user-date-label').innerText = new Date().toLocaleDateString('en-US', options);
+
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById('live-clock').innerText = now.toLocaleTimeString('en-US', { hour12: false });
+            }, 1000);
+        }
+
+        /* --- INTERACTIVE VIEW DISPATCHER --- */
+        function switchPanel(panelName) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active-panel'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+            if (panelName === 'user') {
+                document.getElementById('userPanel').classList.add('active-panel');
+                event.currentTarget.classList.add('active');
+            } else if (panelName === 'admin') {
+                document.getElementById('adminPanel').classList.add('active-panel');
+                event.currentTarget.classList.add('active');
+            }
+        }
+
+        /* --- FIREBASE SCHEDULER & LISTENERS --- */
+        function setupRealtimeListeners() {
+            // Staff Node Database Hook
+            database.ref('staff').on('value', (snapshot) => {
+                const data = snapshot.val() || {};
+                globalStaffCache = data;
+
+                updateStaffDropdowns(data);
+                processPayrollAndSummaryMetrics();
+            }, (error) => console.error("Staff listener execution failed: ", error));
+
+            // Attendance Logs Database Hook
+            database.ref('logs').on('value', (snapshot) => {
+                const data = snapshot.val() || {};
+                globalLogsCache = data;
+
+                renderActivityFeed(data);
+                renderMasterLedgerTable(data);
+                processPayrollAndSummaryMetrics();
+            }, (error) => console.error("Logs listener execution failed: ", error));
+        }
+
+        /* --- DATA VIEW RENDERING PIPELINES --- */
+
+        function updateStaffDropdowns(staffData) {
+            const selectElement = document.getElementById('attendanceStaffSelect');
+
+            // Retain placeholder standard design framework option
+            selectElement.innerHTML = '<option value="" disabled selected>-- Choose Staff --</option>';
+
+            Object.keys(staffData).forEach(id => {
+                const option = document.createElement('option');
+                option.value = id;
+                option.textContent = `${staffData[id].name} (${staffData[id].subject})`;
+                selectElement.appendChild(option);
+            });
+        }
+
+        function renderActivityFeed(logsData) {
+            const feedContainer = document.getElementById('activityFeed');
+            feedContainer.innerHTML = '';
+
+            const itemsArray = Object.keys(logsData).map(key => ({ id: key, ...logsData[key] }));
+            // Reverse chronological order rendering array sort logic
+            itemsArray.sort((a, b) => b.createdAt - a.createdAt);
+
+            if (itemsArray.length === 0) {
+                feedContainer.innerHTML = '<div class="empty-state">No attendance activity tracked yet.</div>';
+                return;
+            }
+
+            // Slice out only the 15 most recent entries to protect dashboard layout runtime stability
+            itemsArray.slice(0, 15).forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'activity-item';
+
+                const formattedTime = new Date(item.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                const badgeStyle = item.status === 'Present' ? 'color: var(--success)' : 'color: var(--danger)';
+
+                div.innerHTML = `
+                    <div class="activity-meta">
+                        <span>${item.date} @ ${formattedTime}</span>
+                        <span style="font-weight:700; ${badgeStyle}">${item.status.toUpperCase()}</span>
+                    </div>
+                    <div class="activity-text">${item.name} - <span style="color: var(--text-muted); font-size:0.85rem;">${item.subject}</span></div>
+                    <div class="activity-topic"><i class="fa-regular fa-file-lines"></i> ${item.topic}</div>
+                `;
+                feedContainer.appendChild(div);
+            });
+        }
+
+        function renderMasterLedgerTable(logsData) {
+            const tbody = document.getElementById('masterLedgerTableBody');
+            tbody.innerHTML = '';
+
+            const itemsArray = Object.keys(logsData).map(key => ({ id: key, ...logsData[key] }));
+            itemsArray.sort((a, b) => b.createdAt - a.createdAt);
+
+            if (itemsArray.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No logged interactions discovered.</td></tr>';
+                return;
+            }
+
+            itemsArray.forEach(item => {
+                const tr = document.createElement('tr');
+                const datetime = new Date(item.createdAt).toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' });
+                const badgeClass = item.status === 'Present' ? 'badge-present' : 'badge-absent';
+
+                tr.innerHTML = `
+                    <td>${datetime}</td>
+                    <td style="font-weight: 500;">${item.name}</td>
+                    <td>${item.subject}</td>
+                    <td><span class="badge ${badgeClass}">${item.status}</span></td>
+                    <td>${item.topic}</td>
+                    <td style="text-align: center;">
+                        <button class="btn-icon-danger" onclick="deleteLogRecord('${item.id}')" title="Delete Record">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function processPayrollAndSummaryMetrics() {
+            const staffCount = Object.keys(globalStaffCache).length;
+            const totalLogsCount = Object.keys(globalLogsCache).length;
+
+            // Direct DOM UI Card Injector elements
+            document.getElementById('user-total-staff').innerText = staffCount;
+            document.getElementById('admin-total-staff').innerText = staffCount;
+            document.getElementById('admin-total-logs').innerText = totalLogsCount;
+
+            // Compute "Today's Logs" counts metrics parameters
+            const todayISOString = new Date().toLocaleDateString('en-US');
+            const todayCount = Object.values(globalLogsCache).filter(log => log.date === todayISOString).length;
+            document.getElementById('user-today-logs').innerText = todayCount;
+
+            // Compute Payroll Engine Records Structures
+            const payrollBody = document.getElementById('payrollTableBody');
+            payrollBody.innerHTML = '';
+
+            let aggregatedSystemGrossPayroll = 0;
+
+            if (staffCount === 0) {
+                payrollBody.innerHTML = '<tr><td colspan="5" class="empty-state">No staff metadata parsed yet.</td></tr>';
+                document.getElementById('admin-total-payroll').innerText = "$0.00";
+                return;
+            }
+
+            // Loop through staff structure and correlate with available log instances
+            Object.keys(globalStaffCache).forEach(staffId => {
+                const staffMember = globalStaffCache[staffId];
+
+                let presentCount = 0;
+                let absentCount = 0;
+
+                Object.values(globalLogsCache).forEach(log => {
+                    // Match by descriptive identity metrics framework properties safely
+                    if (log.name === staffMember.name && log.subject === staffMember.subject) {
+                        if (log.status === 'Present') presentCount++;
+                        else if (log.status === 'Absent') absentCount++;
+                    }
+                });
+
+                const grossEarnings = presentCount * defaultSessionRate;
+                aggregatedSystemGrossPayroll += grossEarnings;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight: 500;">${staffMember.name}</td>
+                    <td>${staffMember.subject}</td>
+                    <td style="color: var(--success); font-weight: 600;">${presentCount}</td>
+                    <td style="color: var(--danger); font-weight: 600;">${absentCount}</td>
+                    <td style="font-weight: 700; color: var(--primary);">$${grossEarnings.toFixed(2)}</td>
+                `;
+                payrollBody.appendChild(tr);
+            });
+
+            document.getElementById('admin-total-payroll').innerText = `$${aggregatedSystemGrossPayroll.toFixed(2)}`;
+        }
+
+        /* --- CONTROLLER LOGIC ENGINE & DATA MANAGEMENT ENGINE --- */
+
+        // Submit Attendance Logic Action Handler
+        document.getElementById('attendanceForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const staffId = document.getElementById('attendanceStaffSelect').value;
+            const status = document.getElementById('attendanceStatus').value;
+            const topic = document.getElementById('attendanceTopic').value;
+
+            if (!staffId) {
+                alert("Please select a valid structural staff profile member to finalize submission.");
+                return;
+            }
+
+            const staffProfile = globalStaffCache[staffId];
+            const logPayload = {
+                date: new Date().toLocaleDateString('en-US'),
+                name: staffProfile.name,
+                subject: staffProfile.subject,
+                status: status,
+                topic: topic,
+                createdAt: firebase.database.ServerValue.TIMESTAMP
+            };
+
+            database.ref('logs').push(logPayload)
+                .then(() => {
+                    document.getElementById('attendanceTopic').value = '';
+                    alert(`Attendance log stored for ${staffProfile.name}`);
+                })
+                .catch(err => alert("Error committing transaction execution stack log: " + err));
+        });
+
+        // Add Staff Member Event Registration Action Handler
+        document.getElementById('staffRegisterForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('staffName').value.trim();
+            const subject = document.getElementById('staffSubject').value.trim();
+
+            const staffPayload = {
+                name: name,
+                subject: subject,
+                createdAt: firebase.database.ServerValue.TIMESTAMP
+            };
+
+            database.ref('staff').push(staffPayload)
+                .then(() => {
+                    document.getElementById('staffName').value = '';
+                    document.getElementById('staffSubject').value = '';
+                    alert(`Account authorized for ${name}`);
+                })
+                .catch(err => alert("Error syncing configuration payload profile entity: " + err));
+        });
+
+        // Rate change dynamic input tracking architecture hook
+        document.getElementById('ratePerSession').addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            defaultSessionRate = isNaN(val) || val < 0 ? 0 : val;
+            processPayrollAndSummaryMetrics();
+        });
+
+        // Data Entry Purge Command Action Controller Method
+        window.deleteLogRecord = function (logId) {
+            if (confirm("Are you sure you want to delete this specific log verification record?")) {
+                database.ref(`logs/${logId}`).remove()
+                    .catch(err => alert("Operation authorization rejected on database instance level: " + err));
+            }
+        };
+
+        // Data Infrastructure Master Hard Reset Method Execution Pipeline
+        window.resetSystemDatabase = function () {
+            if (confirm("CRITICAL WARNING: This completely purges all paths inside '/staff' and '/logs' schemas. Continue?")) {
+                Promise.all([
+                    database.ref('staff').set(null),
+                    database.ref('logs').set(null)
+                ])
+                    .then(() => alert("Master ERP Storage Registry has been completely cleared and reset."))
+                    .catch(err => alert("Database reset failed: " + err));
+            }
+        };
+
+        // CSV Engine Compiler and Stream Export Parser Engine
+        window.exportLedgerToCSV = function () {
+            const logsArray = Object.values(globalLogsCache);
+            if (logsArray.length === 0) {
+                alert("There are no records in the cache matrix available to stream to data formats.");
+                return;
+            }
+
+            // Headers Definition line parsing
+            let csvContent = "data:text/csv;charset=utf-8,Timestamp,Staff Name,Department/Subject,Status,Topic Tracked\n";
+
+            logsArray.sort((a, b) => b.createdAt - a.createdAt).forEach(log => {
+                const localizedDateTime = new Date(log.createdAt).toLocaleString().replace(/,/g, '');
+                // Escape structural characters within double quotes strings boundaries
+                const escapedTopic = `"${log.topic.replace(/"/g, '""')}"`;
+                const row = `${localizedDateTime},${log.name},${log.subject},${log.status},${escapedTopic}\n`;
+                csvContent += row;
+            });
+
+            // Browser IO Stream download architecture activation execution
+            const encodedUri = encodeURI(csvContent);
+            const downloadAnchor = document.createElement("a");
+            downloadAnchor.setAttribute("href", encodedUri);
+            downloadAnchor.setAttribute("download", `StaffFlow_Attendance_Export_${new Date().toISOString().slice(0, 10)}.csv`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            document.body.removeChild(downloadAnchor);
+        };
+
+        /* --- INITIALIZATION HOOK --- */
+        window.addEventListener('DOMContentLoaded', () => {
+            initRealtimeClock();
+            setupRealtimeListeners();
+        });
+    </script>
+</body>
+
+</html>

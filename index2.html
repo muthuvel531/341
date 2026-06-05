@@ -1,0 +1,823 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Notes Manager | Tuition ERP</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --danger: #f43f5e;
+            --bg: #fdfeff;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.05) 0px, transparent 50%);
+            color: var(--text-main);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: #0f172a;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #334155;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            background: #fff;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        textarea {
+            height: 100px;
+        }
+
+        .upload-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            grid-column: 1 / -1;
+            margin-top: 10px;
+        }
+
+        .upload-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Table Styling */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 16px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            background: #eef2ff;
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .download-btn {
+            background: #ecfdf5;
+            color: var(--success);
+            padding: 8px 14px;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .download-btn:hover {
+            background: var(--success);
+            color: white;
+        }
+
+        .delete-btn {
+            background: #fff1f2;
+            color: var(--danger);
+            border: none;
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h1>📚 Notes Dashboard</h1>
+            <p>Manage and distribute academic resources efficiently</p>
+        </div>
+
+        <div class="card">
+            <h2>✨ Create New Resource</h2>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Title</label>
+                    <input type="text" id="noteTitle" placeholder="e.g., Organic Chemistry Basics">
+                </div>
+
+                <div class="input-group">
+                    <label>Target Audience</label>
+                    <select id="noteStudent">
+                        <option value="All Students">All Students</option>
+                        <option value="Arun">Arun</option>
+                        <option value="Kavin">Kavin</option>
+                        <option value="Priya">Priya</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Attachments</label>
+                    <input type="file" id="noteFile">
+                </div>
+
+                <div class="input-group" style="grid-column: 1 / -1;">
+                    <label>Quick Summary</label>
+                    <textarea id="noteDesc" placeholder="What is this document about?"></textarea>
+                </div>
+
+                <button class="upload-btn" onclick="uploadNote()">
+                    Publish Material
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📂 Resource Archive</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Student</th>
+                            <th>File Name</th>
+                            <th>Description</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="notesTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let notes = JSON.parse(localStorage.getItem("notes")) || [];
+        renderNotes();
+
+        function saveNotes() {
+            localStorage.setItem("notes", JSON.stringify(notes));
+        }
+
+        function uploadNote() {
+            const title = document.getElementById("noteTitle").value.trim();
+            const student = document.getElementById("noteStudent").value;
+            const description = document.getElementById("noteDesc").value.trim();
+            const fileInput = document.getElementById("noteFile");
+
+            if (!title || fileInput.files.length === 0) {
+                alert("Please provide a title and select a file.");
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                notes.push({
+                    id: Date.now(),
+                    title: title,
+                    student: student,
+                    fileName: file.name,
+                    fileData: e.target.result,
+                    description: description || "No description provided",
+                    date: new Date().toLocaleDateString('en-GB')
+                });
+
+                saveNotes();
+                renderNotes();
+
+                // Clear Inputs
+                document.getElementById("noteTitle").value = "";
+                document.getElementById("noteDesc").value = "";
+                document.getElementById("noteFile").value = "";
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function renderNotes() {
+            const table = document.getElementById("notesTable");
+            table.innerHTML = "";
+
+            if (notes.length === 0) {
+                table.innerHTML = `<tr><td colspan="5" class="empty-state">No resources have been uploaded yet.</td></tr>`;
+                return;
+            }
+
+            notes.forEach((note, index) => {
+                table.innerHTML += `
+                    <tr>
+                        <td><strong>${note.title}</strong><br><small style="color:var(--text-muted)">${note.date}</small></td>
+                        <td><span class="badge">${note.student}</span></td>
+                        <td style="color:var(--text-muted)">${note.fileName}</td>
+                        <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${note.description}</td>
+                        <td>
+                            <div class="action-btns">
+                                <a href="${note.fileData}" download="${note.fileName}" class="download-btn">Get</a>
+                                <button class="delete-btn" onclick="deleteNote(${index})">Remove</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteNote(index) {
+            if (confirm("Are you sure you want to remove this resource?")) {
+                notes.splice(index, 1);
+                saveNotes();
+                renderNotes();
+            }
+        }
+    </script>
+
+</body>
+
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Notes Manager | Tuition ERP</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --danger: #f43f5e;
+            --bg: #fdfeff;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.05) 0px, transparent 50%);
+            color: var(--text-main);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: #0f172a;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #334155;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            background: #fff;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        textarea {
+            height: 100px;
+        }
+
+        .upload-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            grid-column: 1 / -1;
+            margin-top: 10px;
+        }
+
+        .upload-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Table Styling */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 16px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            background: #eef2ff;
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .download-btn {
+            background: #ecfdf5;
+            color: var(--success);
+            padding: 8px 14px;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .download-btn:hover {
+            background: var(--success);
+            color: white;
+        }
+
+        .delete-btn {
+            background: #fff1f2;
+            color: var(--danger);
+            border: none;
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h1>📚 Notes Dashboard</h1>
+            <p>Manage and distribute academic resources efficiently</p>
+        </div>
+
+        <div class="card">
+            <h2>✨ Create New Resource</h2>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Title</label>
+                    <input type="text" id="noteTitle" placeholder="e.g., Organic Chemistry Basics">
+                </div>
+
+                <div class="input-group">
+                    <label>Target Audience</label>
+                    <select id="noteStudent">
+                        <option value="All Students">All Students</option>
+                        <option value="Arun">Arun</option>
+                        <option value="Kavin">Kavin</option>
+                        <option value="Priya">Priya</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Attachments</label>
+                    <input type="file" id="noteFile">
+                </div>
+
+                <div class="input-group" style="grid-column: 1 / -1;">
+                    <label>Quick Summary</label>
+                    <textarea id="noteDesc" placeholder="What is this document about?"></textarea>
+                </div>
+
+                <button class="upload-btn" onclick="uploadNote()">
+                    Publish Material
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📂 Resource Archive</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Student</th>
+                            <th>File Name</th>
+                            <th>Description</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="notesTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script>
+// Firebase Configuration
+const firebaseConfig = {
+apiKey: "AIzaSyCe1M54WqCI622ol-4tnZ_RnvZs2I1O0Fk",
+authDomain: "data-b4764.firebaseapp.com",
+databaseURL: "https://data-b4764-default-rtdb.firebaseio.com",
+projectId: "data-b4764",
+storageBucket: "data-b4764.firebasestorage.app",
+messagingSenderId: "168891754419",
+appId: "1:168891754419:web:433f0e3eedb50f1ba7cdc6"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Load Notes
+function renderNotes() {
+const table = document.getElementById("notesTable");
+
+db.ref("notes").on("value", (snapshot) => {
+table.innerHTML = "";
+
+if (!snapshot.exists()) {
+table.innerHTML = `
+<tr>
+    <td colspan="5" class="empty-state">
+        No resources have been uploaded yet.
+    </td>
+</tr>
+`;
+return;
+}
+
+snapshot.forEach((childSnapshot) => {
+const note = childSnapshot.val();
+const key = childSnapshot.key;
+
+table.innerHTML += `
+<tr>
+    <td>
+        <strong>${note.title}</strong><br>
+        <small style="color:var(--text-muted)">
+            ${note.date}
+        </small>
+    </td>
+
+    <td>
+        <span class="badge">${note.student}</span>
+    </td>
+
+    <td style="color:var(--text-muted)">
+        ${note.fileName}
+    </td>
+
+    <td style="
+                        max-width:200px;
+                        white-space:nowrap;
+                        overflow:hidden;
+                        text-overflow:ellipsis;">
+        ${note.description}
+    </td>
+
+    <td>
+        <div class="action-btns">
+            <a href="${note.fileData}" download="${note.fileName}" class="download-btn">
+                Get
+            </a>
+
+            <button class="delete-btn" onclick="deleteNote('${key}')">
+                Remove
+            </button>
+        </div>
+    </td>
+</tr>
+`;
+});
+});
+}
+
+// Upload Note
+function uploadNote() {
+const title = document.getElementById("noteTitle").value.trim();
+const student = document.getElementById("noteStudent").value;
+const description = document.getElementById("noteDesc").value.trim();
+const fileInput = document.getElementById("noteFile");
+
+if (!title || fileInput.files.length === 0) {
+alert("Please provide a title and select a file.");
+return;
+}
+
+const file = fileInput.files[0];
+const reader = new FileReader();
+
+reader.onload = function (e) {
+
+const noteData = {
+title: title,
+student: student,
+fileName: file.name,
+fileData: e.target.result,
+description: description || "No description provided",
+date: new Date().toLocaleDateString("en-GB"),
+timestamp: Date.now()
+};
+
+db.ref("notes")
+.push(noteData)
+.then(() => {
+alert("Resource uploaded successfully!");
+
+document.getElementById("noteTitle").value = "";
+document.getElementById("noteDesc").value = "";
+document.getElementById("noteFile").value = "";
+})
+.catch((error) => {
+console.error(error);
+alert("Upload failed!");
+});
+};
+
+reader.readAsDataURL(file);
+}
+
+// Delete Note
+function deleteNote(key) {
+if (confirm("Are you sure you want to remove this resource?")) {
+db.ref("notes/" + key)
+.remove()
+.then(() => {
+alert("Resource removed successfully!");
+})
+.catch((error) => {
+console.error(error);
+alert("Delete failed!");
+});
+}
+}
+
+// Start Loading Data
+renderNotes();
+</script>
+</body>
+
+</html>

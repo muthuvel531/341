@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+
+  <div class="panel">
+            <h2>📋 Student Master List</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Total</th>
+                            <th>%</th>
+                            <th>Result</th>
+                            <th>Attend.</th>
+                            <th>Fees</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>🔍 Quick Report Search</h2>
+            <div class="search-container">
+                <input type="text" id="searchName" placeholder="Type student name...">
+                <button onclick="searchStudent()">Generate</button>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <tbody id="resultBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script>
+    // ================= FIREBASE CONFIG =================
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCe1M54WqCI622ol-4tnZ_RnvZs2I1O0Fk",
+        authDomain: "data-b4764.firebaseapp.com",
+        databaseURL: "https://data-b4764-default-rtdb.firebaseio.com",
+        projectId: "data-b4764",
+        storageBucket: "data-b4764.firebasestorage.app",
+        messagingSenderId: "168891754419",
+        appId: "1:168891754419:web:433f0e3eedb50f1ba7cdc6"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    const db = firebase.database();
+    const studentsRef = db.ref("students");
+
+    let students = [];
+
+    // Load Data From Firebase
+    window.onload = () => {
+
+        studentsRef.on("value", (snapshot) => {
+
+            students = [];
+
+            snapshot.forEach((child) => {
+
+                students.push({
+                    firebaseKey: child.key,
+                    ...child.val()
+                });
+
+            });
+
+            renderStudents();
+            updateDashboard();
+
+        });
+
+    };
+
+    // Add Student
+    function addStudent() {
+
+        const name = document.getElementById("name").value.trim();
+        const fees = Number(document.getElementById("fees").value) || 0;
+        const feeStatus = document.getElementById("feeStatus").value;
+        const attendance = Number(document.getElementById("attendance").value) || 0;
+
+        const tamil = Number(document.getElementById("tamil").value) || 0;
+        const english = Number(document.getElementById("english").value) || 0;
+        const maths = Number(document.getElementById("maths").value) || 0;
+        const science = Number(document.getElementById("science").value) || 0;
+        const social = Number(document.getElementById("social").value) || 0;
+
+        if (!name) {
+            alert("Please enter student name");
+            return;
+        }
+
+        const totalMarks =
+            tamil +
+            english +
+            maths +
+            science +
+            social;
+
+        const percentage =
+            ((totalMarks / 500) * 100).toFixed(2);
+
+        const result =
+            tamil >= 35 &&
+                english >= 35 &&
+                maths >= 35 &&
+                science >= 35 &&
+                social >= 35
+                ? "PASS"
+                : "FAIL";
+
+        studentsRef.push({
+            id: Date.now(),
+            name,
+            fees,
+            feeStatus,
+            attendance,
+            tamil,
+            english,
+            maths,
+            science,
+            social,
+            totalMarks,
+            percentage,
+            result,
+            createdAt: Date.now()
+        });
+
+        clearForm();
+    }
+
+    // Clear Form
+    function clearForm() {
+
+        document.getElementById("name").value = "";
+        document.getElementById("fees").value = "";
+        document.getElementById("attendance").value = "";
+        document.getElementById("tamil").value = "";
+        document.getElementById("english").value = "";
+        document.getElementById("maths").value = "";
+        document.getElementById("science").value = "";
+        document.getElementById("social").value = "";
+
+        document.getElementById("feeStatus").selectedIndex = 0;
+    }
+
+    // Render Students
+    function renderStudents() {
+
+        const table =
+            document.getElementById("studentTable");
+
+        table.innerHTML = "";
+
+        if (students.length === 0) {
+
+            table.innerHTML = `
+        <tr>
+            <td colspan="8" style="text-align:center">
+                No Student Records
+            </td>
+        </tr>`;
+
+            return;
+        }
+
+        students.forEach((student, index) => {
+
+            const resultClass =
+                student.result === "PASS"
+                    ? "pass"
+                    : "fail";
+
+            const feeClass =
+                student.feeStatus === "Paid"
+                    ? "paid"
+                    : "notpaid";
+
+            table.innerHTML += `
+        <tr>
+
+            <td>${student.name}</td>
+
+            <td>${student.totalMarks}/500</td>
+
+            <td>${student.percentage}%</td>
+
+            <td>
+                <span class="badge ${resultClass}">
+                    ${student.result}
+                </span>
+            </td>
+
+            <td>${student.attendance}%</td>
+
+            <td>₹${student.fees}</td>
+
+            <td>
+                <span class="badge ${feeClass}">
+                    ${student.feeStatus}
+                </span>
+            </td>
+
+            <td>
+                <button class="delete-btn"
+                    onclick="deleteStudent(${index})">
+                    Delete
+                </button>
+            </td>
+
+        </tr>`;
+        });
+    }
+
+    // Delete Student
+    function deleteStudent(index) {
+
+        if (!confirm("Delete this student?"))
+            return;
+
+        studentsRef
+            .child(students[index].firebaseKey)
+            .remove();
+
+        document.getElementById(
+            "resultBody"
+        ).innerHTML = "";
+    }
+
+    // Dashboard
+    function updateDashboard() {
+
+        document.getElementById(
+            "studentCount"
+        ).textContent = students.length;
+
+        const totalFees =
+            students.reduce(
+                (sum, s) =>
+                    sum + Number(s.fees || 0),
+                0
+            );
+
+        document.getElementById(
+            "totalFees"
+        ).textContent =
+            "₹" + totalFees.toLocaleString();
+
+        let avgPercentage = 0;
+
+        if (students.length > 0) {
+
+            avgPercentage =
+                students.reduce(
+                    (sum, s) =>
+                        sum + Number(s.percentage || 0),
+                    0
+                ) / students.length;
+        }
+
+        document.getElementById(
+            "avgPercentage"
+        ).textContent =
+            avgPercentage.toFixed(2) + "%";
+    }
+
+    // Search Student
+    function searchStudent() {
+
+        const search =
+            document.getElementById("searchName")
+                .value
+                .trim()
+                .toLowerCase();
+
+        const resultBody =
+            document.getElementById("resultBody");
+
+        resultBody.innerHTML = "";
+
+        if (!search) {
+
+            resultBody.innerHTML = `
+        <tr>
+            <td colspan="2">
+                Enter student name
+            </td>
+        </tr>`;
+            return;
+        }
+
+        const student =
+            students.find(
+                s =>
+                    s.name
+                        .toLowerCase()
+                        .includes(search)
+            );
+
+        if (!student) {
+
+            resultBody.innerHTML = `
+        <tr>
+            <td colspan="2">
+                Student Not Found
+            </td>
+        </tr>`;
+            return;
+        }
+
+        resultBody.innerHTML = `
+        <tr><td><b>Name</b></td><td>${student.name}</td></tr>
+        <tr><td><b>Tamil</b></td><td>${student.tamil}</td></tr>
+        <tr><td><b>English</b></td><td>${student.english}</td></tr>
+        <tr><td><b>Maths</b></td><td>${student.maths}</td></tr>
+        <tr><td><b>Science</b></td><td>${student.science}</td></tr>
+        <tr><td><b>Social</b></td><td>${student.social}</td></tr>
+        <tr><td><b>Total</b></td><td>${student.totalMarks}/500</td></tr>
+        <tr><td><b>Percentage</b></td><td>${student.percentage}%</td></tr>
+        <tr><td><b>Result</b></td><td>${student.result}</td></tr>
+        <tr><td><b>Attendance</b></td><td>${student.attendance}%</td></tr>
+        <tr><td><b>Fees</b></td><td>₹${student.fees}</td></tr>
+        <tr><td><b>Fee Status</b></td><td>${student.feeStatus}</td></tr>`;
+    }
+
+    // Delete All Firebase Records
+    function clearAllData() {
+
+        if (
+            confirm(
+                "Delete all student records?"
+            )
+        ) {
+
+            studentsRef.remove();
+
+            document.getElementById(
+                "resultBody"
+            ).innerHTML = "";
+        }
+    }
+    </script>
+</body>
+
+</html> 
+
+<style>
+    :root {
+    /* ... keep your existing variables ... */
+    --danger: #ef4444;
+    --border-radius: 16px;
+    --panel-bg: rgba(30, 41, 59, 0.5);
+}
+
+.panel {
+    background: var(--panel-bg);
+    backdrop-filter: blur(12px);
+    padding: 30px;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border);
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: transparent;
+}
+
+th {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+}
+
+td {
+    border-bottom: 1px solid var(--border);
+    color: var(--text-main);
+}
+
+/* Fix for the badges in dark mode */
+.pass { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+.fail { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+.paid { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+.notpaid { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+  :root {
+        --primary: #6366f1;
+        --primary-glow: rgba(99, 102, 241, 0.15);
+        --bg: #0f172a;
+        --card-bg: rgba(30, 41, 59, 0.7);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --border: rgba(255, 255, 255, 0.1);
+        --success: #10b981;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+        background-color: var(--bg);
+        background-image: radial-gradient(circle at top right, var(--primary-glow), transparent);
+        color: var(--text-main);
+        padding: 40px 20px;
+    }
+
+  .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            text-align: center;
+            letter-spacing: -0.025em;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 15px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Dashboard Stats Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            color: var(--text-light);
+            letter-spacing: 0.05em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card h2 {
+            font-size: 2.25rem;
+            color: var(--primary);
+            margin: 0;
+            font-weight: 700;
+        }
+
+        /* Modern Form Layout */
+        .panel {
+            background: var(--white);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Sleek Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--border-radius);
+            border: 1px solid #e2e8f0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-light);
+            text-transform: uppercase;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+        }
+
+        
+
+        /* Status Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .pass {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .fail {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .paid {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .notpaid {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .delete-btn {
+            background: #fff1f2;
+            color: var(--danger);
+            width: auto;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+        }
+
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Search Box */
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-container input {
+            flex: 1;
+        }
+
+        .search-container button {
+            width: 120px;
+        }
+    </style>

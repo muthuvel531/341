@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StaffFlow ERP | Multi-Panel Suite</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --admin-accent: #7c3aed;
+            --user-accent: #059669;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* Navigation Bar */
+        nav {
+            background: #ffffff;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .view-switcher {
+            display: flex;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 8px;
+            gap: 4px;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            background: transparent;
+            color: #64748b;
+        }
+
+        .view-btn.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Layout Containers */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Visibility Classes */
+        .admin-view,
+        .user-view {
+            display: none;
+        }
+
+        [data-current-view="admin"] .admin-view {
+            display: block;
+        }
+
+        [data-current-view="user"] .user-view {
+            display: block;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .btn-danger:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Table Styling */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 1rem;
+            border-bottom: 2px solid var(--border);
+            font-size: 0.8rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-present {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-absent {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body data-current-view="user">
+
+    <nav>
+        <div class="logo">
+            <h2 id="panel-title"><i class="fas fa-bolt"></i> User Portal</h2>
+        </div>
+        <div class="view-switcher">
+            <button class="view-btn active" onclick="setView('user')">User</button>
+            <button class="view-btn" onclick="setView('admin')">Admin</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="user-view">
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-edit"></i> Quick Entry</h3>
+                    <form id="attendance-form">
+                        <div class="form-group">
+                            <label>Staff Member</label>
+                            <select id="staff-select" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="status">
+                                <option value="Present">Present</option>
+                                <option value="Absent">Absent</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Topic</label>
+                            <input type="text" id="topic" placeholder="What was covered?">
+                        </div>
+                        <button type="submit" class="btn-primary">Submit Record</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-history"></i> Recent Logs</h3>
+                    <div id="recent-logs" style="margin-top:1rem;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-view">
+            <div class="grid" style="margin-bottom: 2rem;">
+                <div class="card">
+                    <h3><i class="fas fa-user-plus"></i> Staff Registry</h3>
+                    <form id="reg-form" style="margin-top:1rem;">
+                        <input type="text" id="reg-name" placeholder="Name" required style="margin-bottom:0.5rem;">
+                        <input type="text" id="reg-sub" placeholder="Subject" required style="margin-bottom:0.5rem;">
+                        <button type="submit" class="btn-primary">Add to System</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-money-bill-wave"></i> Payroll Tool</h3>
+                    <select id="pay-select" style="margin: 1rem 0;"></select>
+                    <button onclick="runPayroll()" class="btn-primary">Generate Earnings</button>
+                    <div id="pay-result" style="margin-top:1rem; font-weight:bold; color:var(--primary);"></div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-cogs"></i> Maintenance</h3>
+                    <button onclick="exportCSV()" class="btn-primary" style="margin-bottom:0.5rem;">Export CSV</button>
+                    <button onclick="wipeData()" class="btn-danger">Reset Database</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-database"></i> Master Ledger</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Staff</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                                <th>Topic</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let staff = JSON.parse(localStorage.getItem('sf_staff')) || [];
+        let logs = JSON.parse(localStorage.getItem('sf_logs')) || [];
+        const HOURLY_RATE = 250;
+
+        // UI Routing
+        function setView(view) {
+            document.body.setAttribute('data-current-view', view);
+            document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.innerText.toLowerCase() === view));
+            document.getElementById('panel-title').innerHTML = view === 'admin' ?
+                '<i class="fas fa-shield-alt"></i> Admin Dashboard' : '<i class="fas fa-bolt"></i> User Portal';
+            refresh();
+        }
+
+        // Logic
+        function refresh() {
+            localStorage.setItem('sf_staff', JSON.stringify(staff));
+            localStorage.setItem('sf_logs', JSON.stringify(logs));
+
+            // Populate Dropdowns
+            const menus = [document.getElementById('staff-select'), document.getElementById('pay-select')];
+            menus.forEach(m => {
+                m.innerHTML = staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+            });
+
+            // Admin Table
+            const tbody = document.getElementById('admin-table-body');
+            tbody.innerHTML = logs.map((l, idx) => `
+                <tr>
+                    <td>${l.date}</td>
+                    <td><strong>${l.name}</strong></td>
+                    <td>${l.subject}</td>
+                    <td><span class="badge badge-${l.status.toLowerCase()}">${l.status}</span></td>
+                    <td>${l.topic}</td>
+                    <td><button onclick="deleteLog(${idx})" style="color:red; background:none; width:auto;"><i class="fas fa-trash"></i></button></td>
+                </tr>
+            `).reverse().join('');
+
+            // User Recent Logs
+            document.getElementById('recent-logs').innerHTML = logs.slice(-5).map(l => `
+                <div style="padding:8px 0; border-bottom:1px solid #eee; font-size:0.85rem;">
+                    <strong>${l.name}</strong> - ${l.status} (${l.date})
+                </div>
+            `).reverse().join('');
+        }
+
+        // Event Handlers
+        document.getElementById('reg-form').onsubmit = (e) => {
+            e.preventDefault();
+            staff.push({ name: document.getElementById('reg-name').value, subject: document.getElementById('reg-sub').value });
+            e.target.reset();
+            refresh();
+        };
+
+        document.getElementById('attendance-form').onsubmit = (e) => {
+            e.preventDefault();
+            const sName = document.getElementById('staff-select').value;
+            const sObj = staff.find(s => s.name === sName);
+            logs.push({
+                date: new Date().toLocaleDateString(),
+                name: sName,
+                subject: sObj ? sObj.subject : 'N/A',
+                status: document.getElementById('status').value,
+                topic: document.getElementById('topic').value || 'N/A'
+            });
+            e.target.reset();
+            alert("Record Saved!");
+            refresh();
+        };
+
+        function deleteLog(index) {
+            if (confirm("Delete this entry?")) {
+                logs.splice(logs.length - 1 - index, 1);
+                refresh();
+            }
+        }
+
+        function runPayroll() {
+            const name = document.getElementById('pay-select').value;
+            const count = logs.filter(l => l.name === name && l.status === 'Present').length;
+            document.getElementById('pay-result').innerText = `Total for ${name}: ₹${count * HOURLY_RATE} (${count} Sessions)`;
+        }
+
+        function wipeData() {
+            if (confirm("Permanent Wipe?")) { localStorage.clear(); location.reload(); }
+        }
+
+        function exportCSV() {
+            let csv = "Date,Name,Status,Topic\n" + logs.map(l => `${l.date},${l.name},${l.status},${l.topic}`).join("\n");
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'Report.csv'; a.click();
+        }
+
+        refresh();
+    </script>
+</body>
+
+</html>

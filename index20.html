@@ -1,0 +1,594 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="card">
+        <h2>📂 Resource Archive</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Document</th>
+                        <th>Student</th>
+                        <th>File Name</th>
+                        <th>Description</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="notesTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let notes = JSON.parse(localStorage.getItem("notes")) || [];
+        renderNotes();
+
+        function saveNotes() {
+            localStorage.setItem("notes", JSON.stringify(notes));
+        }
+
+        function uploadNote() {
+            const title = document.getElementById("noteTitle").value.trim();
+            const student = document.getElementById("noteStudent").value;
+            const description = document.getElementById("noteDesc").value.trim();
+            const fileInput = document.getElementById("noteFile");
+
+            if (!title || fileInput.files.length === 0) {
+                alert("Please provide a title and select a file.");
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                notes.push({
+                    id: Date.now(),
+                    title: title,
+                    student: student,
+                    fileName: file.name,
+                    fileData: e.target.result,
+                    description: description || "No description provided",
+                    date: new Date().toLocaleDateString('en-GB')
+                });
+
+                saveNotes();
+                renderNotes();
+
+                // Clear Inputs
+                document.getElementById("noteTitle").value = "";
+                document.getElementById("noteDesc").value = "";
+                document.getElementById("noteFile").value = "";
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function renderNotes() {
+            const table = document.getElementById("notesTable");
+            table.innerHTML = "";
+
+            if (notes.length === 0) {
+                table.innerHTML = `<tr><td colspan="5" class="empty-state">No resources have been uploaded yet.</td></tr>`;
+                return;
+            }
+
+            notes.forEach((note, index) => {
+                table.innerHTML += `
+                        <tr>
+                            <td><strong>${note.title}</strong><br><small style="color:var(--text-muted)">${note.date}</small></td>
+                            <td><span class="badge">${note.student}</span></td>
+                            <td style="color:var(--text-muted)">${note.fileName}</td>
+                            <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${note.description}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <a href="${note.fileData}" download="${note.fileName}" class="download-btn">Get</a>
+                                    <button class="delete-btn" onclick="deleteNote(${index})">Remove</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+            });
+        }
+
+        function deleteNote(index) {
+            if (confirm("Are you sure you want to remove this resource?")) {
+                notes.splice(index, 1);
+                saveNotes();
+                renderNotes();
+            }
+        }
+    </script>
+</body>
+</html>
+<style>
+    /* Glassmorphic Table Styling for Resources */
+.card {
+    background: rgba(12, 18, 40, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 2rem;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 80px rgba(0, 0, 0, 0.3);
+}
+
+.table-container {
+    overflow-x: auto;
+    margin-top: 1.5rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th {
+    padding: 1.2rem 1rem;
+    color: #9fb5d3; /* muted text */
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+td {
+    padding: 1.2rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #e9eff7;
+    font-size: 0.9rem;
+    vertical-align: middle;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+/* Specific UI Elements within Table */
+.badge {
+    background: rgba(92, 124, 250, 0.15);
+    color: #5c7cfa;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem !important;
+    color: #9fb5d3;
+    font-style: italic;
+}
+
+/* Action Buttons */
+.action-btns {
+    display: flex;
+    gap: 8px;
+}
+
+.download-btn, .delete-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+.download-btn {
+    background: rgba(34, 197, 94, 0.15);
+    color: #22c55e;
+}
+
+.download-btn:hover {
+    background: #22c55e;
+    color: #fff;
+}
+
+.delete-btn {
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+}
+
+.delete-btn:hover {
+    background: #ef4444;
+    color: #fff;
+}
+
+/* Scrollbar styling for a premium feel */
+.table-container::-webkit-scrollbar {
+    height: 6px;
+}
+.table-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+</style> -->
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SXCTN Resource Archive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.3);
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border-light: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+    
+        body {
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.15) 0, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(239, 68, 68, 0.05) 0, transparent 50%);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            padding: 40px 20px;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+        }
+    
+        .card {
+            width: 100%;
+            max-width: 1100px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--border-light);
+            border-radius: 28px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+    
+        .archive-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+    
+        .archive-header h2 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin: 0;
+            background: linear-gradient(to right, #fff, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    
+        .search-input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--border-light);
+            padding: 14px 20px;
+            border-radius: 16px;
+            color: white;
+            outline: none;
+            margin-bottom: 24px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+    
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-glow);
+            background: rgba(15, 23, 42, 0.8);
+        }
+    
+        .table-container {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            background: rgba(0, 0, 0, 0.2);
+        }
+    
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+    
+        th {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-muted);
+            text-align: left;
+            padding: 16px 20px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            border-bottom: 1px solid var(--border-light);
+        }
+    
+        td {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.95rem;
+            vertical-align: middle;
+        }
+    
+        tr:last-child td {
+            border-bottom: none;
+        }
+    
+        .doc-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+    
+        .doc-title {
+            font-weight: 700;
+            color: var(--text-main);
+        }
+    
+        .doc-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+    
+        .badge {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            white-space: nowrap;
+        }
+    
+        .action-btns {
+            display: flex;
+            gap: 10px;
+        }
+    
+        .download-btn,
+        .delete-btn {
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: none;
+        }
+    
+        .download-btn {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+    
+        .download-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+    
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+    
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+    
+        .empty-state {
+            padding: 80px 20px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+    
+        <div class="archive-header">
+            <h2>📂 Resource Archive</h2>
+            <div class="badge">PRO PANEL</div>
+        </div>
+
+        <div class="action-bar">
+            <input type="text" class="search-input" placeholder="Search documents or students...">
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Document</th>
+                        <th>Student</th>
+                        <th>File Identity</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="notesTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCe1M54WqCI622ol-4tnZ_RnvZs2I1O0Fk",
+            authDomain: "data-b4764.firebaseapp.com",
+            databaseURL: "https://data-b4764-default-rtdb.firebaseio.com",
+            projectId: "data-b4764",
+            storageBucket: "data-b4764.firebasestorage.app",
+            messagingSenderId: "168891754419",
+            appId: "1:168891754419:web:433f0e3eedb50f1ba7cdc6"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // Load Notes
+        function renderNotes() {
+            const table = document.getElementById("notesTable");
+
+            db.ref("notes").on("value", (snapshot) => {
+                table.innerHTML = "";
+
+                if (!snapshot.exists()) {
+                    table.innerHTML = `
+    <tr>
+        <td colspan="5" class="empty-state">
+            No resources have been uploaded yet.
+        </td>
+    </tr>
+    `;
+                    return;
+                }
+
+                snapshot.forEach((childSnapshot) => {
+                    const note = childSnapshot.val();
+                    const key = childSnapshot.key;
+
+                    table.innerHTML += `
+    <tr>
+        <td>
+            <strong>${note.title}</strong><br>
+            <small style="color:var(--text-muted)">
+                ${note.date}
+            </small>
+        </td>
+    
+        <td>
+            <span class="badge">${note.student}</span>
+        </td>
+    
+        <td style="color:var(--text-muted)">
+            ${note.fileName}
+        </td>
+    
+        <td style="
+                            max-width:200px;
+                            white-space:nowrap;
+                            overflow:hidden;
+                            text-overflow:ellipsis;">
+            ${note.description}
+        </td>
+    
+        <td>
+            <div class="action-btns">
+                <a href="${note.fileData}" download="${note.fileName}" class="download-btn">
+                    Get
+                </a>
+    
+                <button class="delete-btn" onclick="deleteNote('${key}')">
+                    Remove
+                </button>
+            </div>
+        </td>
+    </tr>
+    `;
+                });
+            });
+        }
+
+        // Upload Note
+        function uploadNote() {
+            const title = document.getElementById("noteTitle").value.trim();
+            const student = document.getElementById("noteStudent").value;
+            const description = document.getElementById("noteDesc").value.trim();
+            const fileInput = document.getElementById("noteFile");
+
+            if (!title || fileInput.files.length === 0) {
+                alert("Please provide a title and select a file.");
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+
+                const noteData = {
+                    title: title,
+                    student: student,
+                    fileName: file.name,
+                    fileData: e.target.result,
+                    description: description || "No description provided",
+                    date: new Date().toLocaleDateString("en-GB"),
+                    timestamp: Date.now()
+                };
+
+                db.ref("notes")
+                    .push(noteData)
+                    .then(() => {
+                        alert("Resource uploaded successfully!");
+
+                        document.getElementById("noteTitle").value = "";
+                        document.getElementById("noteDesc").value = "";
+                        document.getElementById("noteFile").value = "";
+                    })
+                    .catch((error) => {
+                        console.error(error);
+                        alert("Upload failed!");
+                    });
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        // Delete Note
+        function deleteNote(key) {
+            if (confirm("Are you sure you want to remove this resource?")) {
+                db.ref("notes/" + key)
+                    .remove()
+                    .then(() => {
+                        alert("Resource removed successfully!");
+                    })
+                    .catch((error) => {
+                        console.error(error);
+                        alert("Delete failed!");
+                    });
+            }
+        }
+
+        // Start Loading Data
+        renderNotes();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TUSION .ERP | Enterprise Portal</title>
+    <style>
+        :root {
+            --primary: #FF5A8D;
+            --primary-hover: #FF427B;
+            --navy: #1E2548;
+            --navy-light: #2D3A6E;
+            --text-main: #1E2548;
+            --text-muted: #7A869A;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --bg-gradient: linear-gradient(135deg, #CBD0E1 0%, #A3ADC2 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background Elements */
+        .blob {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+            filter: blur(80px);
+            opacity: 0.15;
+            z-index: -1;
+            border-radius: 50%;
+        }
+
+        .blob-1 {
+            top: -10%;
+            left: -10%;
+        }
+
+        .blob-2 {
+            bottom: -10%;
+            right: -10%;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Branding Side */
+        .brand-side {
+            flex: 1;
+            background: var(--navy);
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: white;
+            position: relative;
+        }
+
+        .brand-side::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://www.transparenttextures.com/patterns/cubes.png');
+            opacity: 0.05;
+        }
+
+        .brand-side h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -2px;
+        }
+
+        .brand-side h1 span {
+            color: var(--primary);
+        }
+
+        .brand-side p {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        /* Form Side */
+        .form-side {
+            flex: 1.2;
+            padding: 60px;
+            background: white;
+        }
+
+        header {
+            margin-bottom: 40px;
+        }
+
+        .form-side h2 {
+            color: var(--navy);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .form-side p {
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        form {
+            display: grid;
+            gap: 24px;
+        }
+
+        .input-group {
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--navy-light);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 2px solid #E2E8F0;
+            background: #F8FAFC;
+            font-size: 1rem;
+            color: var(--navy);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(255, 90, 141, 0.1);
+        }
+
+        .submit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 15px -3px rgba(255, 90, 141, 0.3);
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 15px 20px -5px rgba(255, 90, 141, 0.4);
+        }
+
+        .footer-links {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .footer-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 900px) {
+            .brand-side {
+                display: none;
+            }
+
+            .container {
+                max-width: 480px;
+            }
+
+            .form-side {
+                padding: 40px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <main class="container">
+        <section class="brand-side">
+            <h1>TUSION<span>.ERP</span></h1>
+            <p>The next generation enterprise resource planning platform. Designed for speed, built for reliability.</p>
+            <div style="margin-top: auto; font-size: 0.8rem; opacity: 0.5;">
+                © 2026 Tusion Systems Global. All rights reserved.
+            </div>
+        </section>
+
+        <section class="form-side">
+            <header>
+                <h2>Account Login</h2>
+                <p>Enter your credentials to access the portal</p>
+            </header>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="username">Username / Email</label>
+                    <input type="text" id="username" placeholder="name@company.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="role">User Role</label>
+                    <select id="role">
+                        <option value="Admin">Administrator</option>
+                        <option value="Student">Student Portal</option>
+                        <option value="Faculty">Faculty / Staff</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn" id="signInBtn">Authorize & Sign In</button>
+            </form>
+
+            <div class="footer-links">
+                <p>New to the platform? <a href="signup.html">Create an Account</a></p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const signInBtn = document.getElementById('signInBtn');
+
+        // Demo Accounts
+        const accounts = {
+            Admin: {
+                username: "admin",
+                password: "admin123"
+            },
+            Student: {
+                username: "student",
+                password: "student123"
+            },
+        
+        };
+
+        loginForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const role = document.getElementById('role').value;
+
+            signInBtn.innerText = "Authenticating...";
+            signInBtn.disabled = true;
+
+            setTimeout(() => {
+
+                if (
+                    username === accounts[role].username &&
+                    password === accounts[role].password
+                ) {
+
+                    localStorage.setItem("loggedUser", username);
+                    localStorage.setItem("role", role);
+
+                    const routes = {
+                        Student: "pro 2.html",
+                        Admin: "pro.html",
+                       
+                        
+                    };
+
+                    window.location.href = routes[role];
+
+                } else {
+                    alert("Invalid Username or Password!");
+
+                    signInBtn.innerText = "Authorize & Sign In";
+                    signInBtn.disabled = false;
+                }
+
+            }, 1000);
+        });
+    </script>
+</body>
+
+</html>

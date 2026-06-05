@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+    <div class="card">
+        <h2>📖 Student Examination</h2>
+        <div style="margin-bottom: 20px;">
+            <label>Enter Full Name to Begin</label>
+            <input type="text" id="studentName" placeholder="e.g. Disco Dancer">
+        </div>
+        <div id="examArea"></div>
+        <button class="btn-primary" id="submitBtn" onclick="submitExam()" style="width: 100%; margin-top: 20px;">Submit
+            Final Answers</button>
+        <div id="result"></div>
+    </div>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script>
+    // ================= FIREBASE CONFIG =================
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCe1M54WqCI622ol-4tnZ_RnvZs2I1O0Fk",
+        authDomain: "data-b4764.firebaseapp.com",
+        databaseURL: "https://data-b4764-default-rtdb.firebaseio.com",
+        projectId: "data-b4764",
+        storageBucket: "data-b4764.firebasestorage.app",
+        messagingSenderId: "168891754419",
+        appId: "1:168891754419:web:433f0e3eedb50f1ba7cdc6"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+
+    // IMPORTANT FIX
+    const db = firebase.database();
+
+    const questionsRef = db.ref("questions");
+    const gradesRef = db.ref("examGrades");
+
+    // ================= QUESTIONS =================
+
+    function addQuestion() {
+
+        const vals = [
+            "question",
+            "option1",
+            "option2",
+            "option3",
+            "option4"
+        ].map(id => document.getElementById(id).value.trim());
+
+        if (vals.some(v => v === "")) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        questionsRef.push({
+            question: vals[0],
+            options: vals.slice(1),
+            answer: Number(document.getElementById("answer").value),
+            createdAt: Date.now()
+        });
+
+        ["question", "option1", "option2", "option3", "option4"]
+            .forEach(id => document.getElementById(id).value = "");
+
+        document.getElementById("answer").selectedIndex = 0;
+    }
+
+    // ================= RENDER EXAM =================
+
+    function renderExam() {
+
+        questionsRef.on("value", snapshot => {
+
+            const area = document.getElementById("examArea");
+            area.innerHTML = "";
+
+            if (!snapshot.exists()) {
+                area.innerHTML = `
+    <p style="text-align:center;color:#94a3b8">
+        Waiting for staff to upload questions...
+    </p>
+    `;
+                return;
+            }
+
+            let index = 0;
+
+            snapshot.forEach(child => {
+
+                const q = child.val();
+
+                area.innerHTML += `
+    <div class="question-box">
+        <p style="font-weight:700;margin-bottom:12px">
+            ${++index}. ${q.question}
+        </p>
+    
+        ${q.options.map((opt, i) => `
+        <label class="option-item">
+            <input type="radio" name="q${index}" value="${i}" style="margin-right:10px">
+            ${opt}
+        </label>
+        `).join("")}
+    </div>
+    `;
+            });
+        });
+    }
+
+    // ================= SUBMIT EXAM =================
+
+    function submitExam() {
+
+        const studentName =
+            document.getElementById("studentName").value.trim();
+
+        if (!studentName) {
+            alert("Please enter your name.");
+            return;
+        }
+
+        questionsRef.once("value", snapshot => {
+
+            if (!snapshot.exists()) {
+                alert("No exam available.");
+                return;
+            }
+
+            let score = 0;
+            let total = 0;
+            let index = 0;
+
+            snapshot.forEach(child => {
+
+                const q = child.val();
+
+                const selected =
+                    document.querySelector(
+                        `input[name="q${index + 1}"]:checked`
+                    );
+
+                if (
+                    selected &&
+                    Number(selected.value) === q.answer
+                ) {
+                    score++;
+                }
+
+                total++;
+                index++;
+            });
+
+            const passed = score >= Math.ceil(total / 2);
+
+            gradesRef.push({
+                name: studentName,
+                score: `${score}/${total}`,
+                marks: score,
+                totalMarks: total,
+                passed: passed,
+                timestamp: new Date().toLocaleString(),
+                createdAt: Date.now()
+            });
+
+            const result = document.getElementById("result");
+
+            result.style.display = "block";
+            result.innerHTML = `
+    🎉 ${studentName}<br>
+    Score: ${score}/${total}<br>
+    Status:
+    <b style="color:${passed ? '#10b981' : '#ef4444'}">
+        ${passed ? 'PASS' : 'FAIL'}
+    </b>
+    `;
+        });
+    }
+
+    // ================= GRADEBOOK =================
+
+    function renderGradebook() {
+
+        gradesRef.on("value", snapshot => {
+
+            const body =
+                document.getElementById("gradebookBody");
+
+            body.innerHTML = "";
+
+            if (!snapshot.exists()) {
+
+                body.innerHTML = `
+    <tr>
+        <td colspan="4" style="text-align:center">
+            No submissions yet
+        </td>
+    </tr>
+    `;
+
+                return;
+            }
+
+            const rows = [];
+
+            snapshot.forEach(child => {
+
+                const g = child.val();
+
+                rows.push(`
+    <tr>
+        <td>${g.timestamp}</td>
+    
+        <td style="font-weight:700">
+            ${g.name}
+        </td>
+    
+        <td>
+            <span class="score-badge">
+                ${g.score}
+            </span>
+        </td>
+    
+        <td>
+            <span class="${g.passed
+                        ? " status-pass" : "status-fail"}">
+                ${g.passed
+                        ? "PASS"
+                        : "FAIL"
+                    }
+            </span>
+        </td>
+    </tr>
+    `);
+            });
+
+            body.innerHTML = rows.reverse().join("");
+        });
+    }
+
+    // ================= DELETE QUESTION =================
+
+    function deleteQuestion(questionId) {
+
+        if (!confirm("Delete this question?")) return;
+
+        questionsRef.child(questionId).remove();
+    }
+
+    // ================= CLEAR QUESTIONS =================
+
+    function clearQuestions() {
+
+        if (!confirm("Delete all questions?")) return;
+
+        questionsRef.remove();
+    }
+
+    // ================= CLEAR GRADES =================
+
+    function clearGrades() {
+
+        if (!confirm("Delete all exam records?")) return;
+
+        gradesRef.remove();
+    }
+
+    // ================= INITIAL LOAD =================
+
+    renderExam();
+    renderGradebook();
+</script>
+    
+</body>
+</html>
+
+<style>
+    :root {
+        --primary: #6366f1;
+        --primary-glow: rgba(99, 102, 241, 0.15);
+        --bg: #0f172a;
+        --card-bg: rgba(30, 41, 59, 0.7);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --border: rgba(255, 255, 255, 0.1);
+        --success: #10b981;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+        background-color: var(--bg);
+        background-image: radial-gradient(circle at top right, var(--primary-glow), transparent);
+        color: var(--text-main);
+        padding: 40px 20px;
+    }
+
+    .container {
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: -1px;
+    }
+
+    .card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        padding: 30px;
+        border-radius: 24px;
+        margin-bottom: 24px;
+        border: 1px solid var(--border);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    h2 {
+        font-size: 1.25rem;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #fff;
+    }
+
+    /* Forms */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+
+    input,
+    select {
+        width: 100%;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: rgba(15, 23, 42, 0.6);
+        color: #fff;
+        outline: none;
+    }
+
+    /* Buttons */
+    button {
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px var(--primary-glow);
+    }
+
+    .btn-outline {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    /* Question Box */
+    .question-box {
+        padding: 20px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        margin-bottom: 15px;
+    }
+
+    .option-item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        margin-top: 8px;
+        cursor: pointer;
+    }
+
+    .option-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Results Table */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    th {
+        text-align: left;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        padding: 10px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    td {
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.9rem;
+    }
+
+    .score-badge {
+        background: var(--success);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-weight: 700;
+    }
+
+    #result {
+        display: none;
+        text-align: center;
+        font-weight: 700;
+        margin-top: 20px;
+        color: var(--success);
+    }
+
+    /* Add these to your <style> section */
+    .status-pass {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-fail {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+</style>
